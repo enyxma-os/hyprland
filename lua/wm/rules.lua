@@ -70,6 +70,7 @@ hl.window_rule({
     match = { title = "^(Picture-in-Picture|Picture in picture|Resim içinde resim|Pencere içinde pencere|Görüntü içinde görüntü)$" },
     float = true,
     pin   = true,
+    keep_aspect_ratio = true,
     size  = { "monitor_w*0.25", "monitor_h*0.25" },
     move  = { "monitor_w-window_w-24", "monitor_h-window_h-24" },
 })
@@ -97,75 +98,93 @@ hl.layer_rule({
 })
 
 -- ═══════════════════════════════════════════
--- 2. GELİŞMİŞ PENCERE VE KATMAN KURALLARI hl.config
+-- 2. UYGULAMA VE OYUN PENCERE KURALLARI
 -- ═══════════════════════════════════════════
-hl.config({
-    windowrulev2 = {
-        -- Sistem Araçları ve Ayar Yöneticileri Otomatik Float
-        "float, class:^(pavucontrol)$",
-        "float, class:^(blueman-manager)$",
-        "float, class:^(.blueman-manager-wrapped)$",
-        "float, class:^(nm-connection-editor)$",
-        "float, class:^(org.gnome.Calculator)$",
-        "float, class:^(imv)$",
-        "float, class:^(mpv)$",
 
-        -- Dosya İşlem ve Değiştirme Onay Pencereleri
-        "float, title:^(Confirm to replace files)$",
-        "float, title:^(File Operation Progress)$",
+-- Sistem araçları ve medya oynatıcıları yüzer konumda açılır
+hl.window_rule({
+    name  = "system-tools-floating",
+    match = { class = "^(pavucontrol|blueman-manager|\\.blueman-manager-wrapped|nm-connection-editor|org\\.gnome\\.Calculator|imv|mpv)$" },
+    float = true,
+})
 
-        -- Steam Diyalogları Ana vitrin tile, popup/sohbet float
-        "float, class:^(steam)$",
-        "tile, class:^(steam)$, title:^(Steam)$",
+-- Dosya işlem ve değiştirme onay pencereleri
+hl.window_rule({
+    name  = "file-op-dialogs-floating",
+    match = { title = "^(Confirm to replace files|File Operation Progress)$" },
+    float = true,
+})
 
-        -- Resim İçinde Resim en-boy oranı koruması
-        "keepaspectratio, title:^(Picture-in-Picture|Picture in picture|Resim içinde resim|Pencere içinde pencere|Görüntü içinde görüntü)$",
+-- Steam diyalogları yüzer, ana Steam vitrini döşemeli açılır
+hl.window_rule({
+    name  = "steam-dialogs-floating",
+    match = { class = "^steam$" },
+    float = true,
+})
 
-        -- Geliştirici Ortamı Opasitesi Glassmorphism Derinliği
-        "opacity 0.95 0.90, class:^(code)$",
-        "opacity 0.95 0.90, class:^(Code)$",
-        "opacity 0.95 0.90, class:^(codium)$",
-        "opacity 0.95 0.90, class:^(vscodium)$",
-        "opacity 0.95 0.90, class:^(antigravity-ide)$",
+hl.window_rule({
+    name  = "steam-main-tiled",
+    match = { class = "^steam$", title = "^Steam$" },
+    tile  = true,
+})
 
-        -- Tam Ekranda Boşta Kalma Kilidini Önle Film ve Oyun Koruması
-        "idleinhibit fullscreen, fullscreen:1",
-    },
+-- Geliştirici ortamı opasitesi
+hl.window_rule({
+    name    = "ide-opacity",
+    match   = { class = "^(code|Code|codium|vscodium|antigravity-ide)$" },
+    opacity = "0.95 0.90",
+})
 
-    -- ═══════════════════════════════════════════
-    -- 3. ENYXMA SHELL KATMAN KURALLARI Blur & Animasyonlar
-    -- ═══════════════════════════════════════════
-    layerrule = {
-        -- Tüm Enyxma Shell pencerelerine donanımsal çift-geçişli blur ve kenar koruması
-        "blur, ^(enyxma-.*)$",
-        "ignorezero, ^(enyxma-.*)$",
+-- Tam ekranda boşta kalma kilidini önle
+hl.window_rule({
+    name         = "fullscreen-idle-inhibit",
+    match        = { fullscreen = true },
+    idle_inhibit = "fullscreen",
+})
 
-        -- Enyxma Bar Üst durum çubuğu
-        "animation slide top, enyxma-bar",
+-- ═══════════════════════════════════════════
+-- 3. ENYXMA SHELL KATMAN KURALLARI Blur & Animasyonlar
+-- ═══════════════════════════════════════════
 
-        -- Enyxma Control Center & AI Sidebar Sağdan akıcı kayma
-        "animation slide right, enyxma-cc",
-        "animation slide right, enyxma-ai",
+hl.layer_rule({
+    name         = "enyxma-shell-blur",
+    match        = { namespace = "^enyxma-.*" },
+    blur         = true,
+    ignore_alpha = 0,
+})
 
-        -- Enyxma Omni Launcher Merkezden yumuşak büyüme
-        "animation popin 80%, enyxma-launcher",
+hl.layer_rule({
+    name      = "enyxma-bar-anim",
+    match     = { namespace = "^enyxma-bar$" },
+    animation = "slide top",
+})
 
-        -- Tanzaku Wallpaper & Media Browser Önizleme geçişleri
-        "animation popin 85%, enyxma-wallpaper-picker",
-        "animation popin 85%, enyxma-media-browser",
+hl.layer_rule({
+    name      = "enyxma-sidebars-anim",
+    match     = { namespace = "^(enyxma-cc|enyxma-ai)$" },
+    animation = "slide right",
+})
 
-        -- Bildirimler ve OSD Katmanları Hafif kararma/belirme
-        "animation fade, enyxma-notifications",
-        "animation fade, enyxma-notify",
-        "animation fade, enyxma-osd",
+hl.layer_rule({
+    name      = "enyxma-launcher-anim",
+    match     = { namespace = "^enyxma-launcher$" },
+    animation = "popin 80%",
+})
 
-        -- Enyxma Shot & Enyxma Record Stüdyosu
-        "animation fade, enyxma-shot",
-        "animation fade, enyxma-record",
-        "animation fade, enyxma-record-osd",
-        "noanim, enyxma-record-reticle",
+hl.layer_rule({
+    name      = "enyxma-pickers-anim",
+    match     = { namespace = "^(enyxma-wallpaper-picker|enyxma-media-browser)$" },
+    animation = "popin 85%",
+})
 
-        -- Enyxma Overview Mission Control pencere genel bakışı
-        "animation fade, enyxma-overview",
-    },
+hl.layer_rule({
+    name      = "enyxma-fade-overlays",
+    match     = { namespace = "^(enyxma-notifications|enyxma-notify|enyxma-osd|enyxma-shot|enyxma-record|enyxma-record-osd|enyxma-overview)$" },
+    animation = "fade",
+})
+
+hl.layer_rule({
+    name    = "enyxma-record-reticle-no-anim",
+    match   = { namespace = "^enyxma-record-reticle$" },
+    no_anim = true,
 })
