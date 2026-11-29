@@ -146,45 +146,20 @@ hl.window_rule({
 -- 3. ENYXMA SHELL KATMAN KURALLARI Blur & Animasyonlar
 -- ═══════════════════════════════════════════
 
+-- Enyxma Shell & Record katmanları tüm animasyonlarını kendi QML motorunda
+-- yönetir; Hyprland kompozitör animasyonu kapatılarak çift animasyon ve
+-- yön tutarsızlığı tamamen önlenir.
 hl.layer_rule({
-    name         = "enyxma-shell-blur",
-    match        = { namespace = "^enyxma-.*" },
-    blur         = true,
-    ignore_alpha = 0,
-})
-
-hl.layer_rule({
-    name      = "enyxma-bar-anim",
-    match     = { namespace = "^enyxma-bar$" },
-    animation = "slide top",
-})
-
-hl.layer_rule({
-    name      = "enyxma-sidebars-anim",
-    match     = { namespace = "^(enyxma-cc|enyxma-ai)$" },
-    animation = "slide right",
-})
-
-hl.layer_rule({
-    name      = "enyxma-launcher-anim",
-    match     = { namespace = "^enyxma-launcher$" },
-    animation = "popin 80%",
-})
-
-hl.layer_rule({
-    name      = "enyxma-pickers-anim",
-    match     = { namespace = "^(enyxma-wallpaper-picker|enyxma-media-browser)$" },
-    animation = "popin 85%",
-})
-
-hl.layer_rule({
-    name      = "enyxma-fade-overlays",
-    match     = { namespace = "^(enyxma-notifications|enyxma-notify|enyxma-osd|enyxma-shot|enyxma-record|enyxma-record-osd|enyxma-overview)$" },
-    animation = "fade",
-})
-
-hl.layer_rule({
-    name    = "enyxma-record-reticle-no-anim",
-    match   = { namespace = "^enyxma-record-reticle$" },
+    name    = "enyxma-shell-no-anim",
+    match   = { namespace = "^enyxma-.*" },
     no_anim = true,
+})
+
+-- Yalnızca üst bar cam yüzeyinde kontrollü arka plan bulanıklığı;
+-- tam ekran saydam açılır katmanlarda (ignore_alpha=0 hayalet blur) kapalı.
+hl.layer_rule({
+    name         = "enyxma-bar-blur",
+    match        = { namespace = "^enyxma-bar$" },
+    blur         = true,
+    ignore_alpha = 0.2,
 })
