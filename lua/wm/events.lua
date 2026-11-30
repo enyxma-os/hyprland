@@ -97,8 +97,36 @@ hl.on("window.open", function(w)
 end)
 
 -- ═══════════════════════════════════════════
--- 4. WINDOW CLOSE — Pencere Sayacı Güncelleme
+-- 4. WINDOW CLOSE — Pencere Sayacı ve Zen Bar Kurtarma
 -- ═══════════════════════════════════════════
+local zen_bar_hidden = false
+
+local function is_zen_window(w)
+    if not w then return false end
+    local class = string.lower(w.class or "")
+    local is_zen_app = (class == "mpv" or class == "gamescope" or class == "steam_app" or string.find(class, "steam_app_") ~= nil)
+    local is_fullscreen = (w.fullscreen == true or w.fullscreen == 1 or w.fullscreen == 2)
+    return is_zen_app or is_fullscreen
+end
+
+local function hide_bar_for_zen()
+    if zen_bar_hidden then return end
+    zen_bar_hidden = true
+    hl.config({
+        decoration = { dim_inactive = true, dim_strength = 0.4 }
+    })
+    Utils.qs_ipc("bar", "hide")
+end
+
+local function restore_bar_from_zen()
+    if not zen_bar_hidden then return end
+    zen_bar_hidden = false
+    hl.config({
+        decoration = { dim_inactive = false, dim_strength = 0.0 }
+    })
+    Utils.qs_ipc("bar", "show")
+end
+
 hl.on("window.close", function(w)
     if not w then return end
     local ws_id = get_ws_id(w)
@@ -106,31 +134,28 @@ hl.on("window.close", function(w)
     if ws_id ~= -1 and ws_window_counts[ws_id] then
         ws_window_counts[ws_id] = math.max(0, ws_window_counts[ws_id] - 1)
     end
+
+    if is_zen_window(w) then
+        restore_bar_from_zen()
+    end
 end)
 
 -- ═══════════════════════════════════════════
 -- 5. ZEN MODE Focus Tracker & Bar Gizleme
 -- ═══════════════════════════════════════════
 hl.on("window.active", function(w)
-    if not w then return end
-
     -- GamingMode aktifken özel parlaklık/dim ayarlarını ezme
     if GamingMode.active then return end
 
-    local class = string.lower(w.class or "")
-    local is_zen_app = (class == "mpv" or class == "gamescope" or class == "steam_app" or string.find(class, "steam_app_") ~= nil)
-    local is_fullscreen = (w.fullscreen == true or w.fullscreen == 1 or w.fullscreen == 2)
+    if not w then
+        restore_bar_from_zen()
+        return
+    end
 
-    if is_zen_app or is_fullscreen then
-        hl.config({
-            decoration = { dim_inactive = true, dim_strength = 0.4 }
-        })
-        Utils.qs_ipc("bar", "hide")
+    if is_zen_window(w) then
+        hide_bar_for_zen()
     else
-        hl.config({
-            decoration = { dim_inactive = false, dim_strength = 0.0 }
-        })
-        Utils.qs_ipc("bar", "reveal")
+        restore_bar_from_zen()
     end
 end)
 
