@@ -51,13 +51,6 @@ hl.window_rule({
     idle_inhibit = "fullscreen",
 })
 
--- Dinamik opaklık etiketi: SUPER + SHIFT + O ile herhangi bir pencere tam opak yapılabilir
-hl.window_rule({
-    name    = "tag-opaque-override",
-    match   = { tag = "opaque" },
-    opacity = "1.0 override 1.0 override 1.0 override",
-})
-
 -- ═══════════════════════════════════════════
 -- 2. MODÜLER UYGULAMA KURALLARI lua/wm/apps/*
 -- ═══════════════════════════════════════════
@@ -79,6 +72,16 @@ for _, mod_name in ipairs(app_rule_modules) do
         print("enyxma kural modülü yüklenemedi " .. mod_name .. ": " .. tostring(err))
     end
 end
+
+-- Dinamik opaklık etiketi: uygulama kurallarından SONRA gelir ki terminal/IDE
+-- kurallarını ve kitty background_opacity alfa kanalını tamamen ezebilsin.
+-- SUPER + SHIFT + O ile herhangi bir pencere anında tam opak yapılabilir.
+hl.window_rule({
+    name    = "tag-opaque-override",
+    match   = { tag = "opaque" },
+    opaque  = true,
+    opacity = "1.0 override 1.0 override 1.0 override",
+})
 
 -- ═══════════════════════════════════════════
 -- 3. ENYXMA SHELL VE SİSTEM KATMAN KURALLARI

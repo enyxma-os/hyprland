@@ -96,7 +96,7 @@ hl.bind(MOD .. " + R", hl.dsp.exec_cmd(app_launcher))
 hl.bind(MOD .. " + W", hl.dsp.exec_cmd(web_browser))
 hl.bind(MOD .. " + L", hl.dsp.exec_cmd(screen_lock))
 hl.bind(MOD .. " + SHIFT + V", hl.dsp.exec_cmd(clipboard_menu))
-hl.bind(MOD .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(MOD .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload && notify-send -a \"Enyxma\" \"Hyprland\" \"Yapılandırma yenilendi\" -t 1800"))
 hl.bind(MOD .. " + SHIFT + E", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"))
 
 -- Ekran goruntusu kisayollari
