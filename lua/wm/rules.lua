@@ -1,17 +1,17 @@
 -- =====================================================
 -- enyxma pencere ve katman kuralları Rules
 -- Hyprland 0.56+ Pure Lua API
--- Pencere davranışları, opasite, sistem float ve Enyxma Shell blur katmanları
+-- Modüler alan kuralları, dinamik opaklık etiketi ve Enyxma Shell katmanları
 -- =====================================================
 
 -- ═══════════════════════════════════════════
--- 1. TEMEL PENCERE KURALLARI Declarative API
+-- 1. ÇEKİRDEK PENCERE VE ETİKET KURALLARI
 -- ═══════════════════════════════════════════
 
 -- Tüm uygulamalardan gelen sahte büyütme istekleri yok sayılır
 hl.window_rule({
-    name  = "suppress-maximize-events",
-    match = { class = ".*" },
+    name           = "suppress-maximize-events",
+    match          = { class = ".*" },
     suppress_event = "maximize",
 })
 
@@ -31,108 +31,17 @@ hl.window_rule({
 
 -- Akıllı boşluk kurallarına eşlik eden kenarlık sıfırlama
 hl.window_rule({
-    name  = "collapsed-window-borders",
-    match = { float = false, workspace = "w[tv1]" },
+    name        = "collapsed-window-borders",
+    match       = { float = false, workspace = "w[tv1]" },
     border_size = 0,
     rounding    = 0,
 })
 
 hl.window_rule({
-    name  = "single-window-borders",
-    match = { float = false, workspace = "f[1]" },
+    name        = "single-window-borders",
+    match       = { float = false, workspace = "f[1]" },
     border_size = 0,
     rounding    = 0,
-})
-
--- Kimlik doğrulama pencereleri her zaman yüzer konumda açılır
-hl.window_rule({
-    name  = "auth-dialogs-floating",
-    match = { class = "^(pinentry|pinentry-gtk-2|pinentry-qt|pinentry-gnome3|hyprpolkitagent|org.kde.polkit-kde-authentication-agent-1)$" },
-    float  = true,
-    center = true,
-})
-
--- Dosya seçme ve sistem paylaşım pencereleri yüzer konumda açılır
-hl.window_rule({
-    name  = "file-pickers-floating",
-    match = {
-        class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-kde|org.gnome.Nautilus|hyprland-share-picker)$",
-        title = "^(Open|Save|Save As|Select|Choose).*",
-    },
-    float  = true,
-    size   = { "monitor_w*0.55", "monitor_h*0.65" },
-    center = true,
-})
-
--- Resim içinde resim penceresi sağ alt köşede açılır ve sabitlenir
-hl.window_rule({
-    name  = "picture-in-picture-floating",
-    match = { title = "^(Picture-in-Picture|Picture in picture|Resim içinde resim|Pencere içinde pencere|Görüntü içinde görüntü)$" },
-    float = true,
-    pin   = true,
-    keep_aspect_ratio = true,
-    size  = { "monitor_w*0.25", "monitor_h*0.25" },
-    move  = { "monitor_w-window_w-24", "monitor_h-window_h-24" },
-})
-
--- Uçbirimler için hafif saydamlık
-hl.window_rule({
-    name  = "terminal-opacity",
-    match = { class = "^(kitty|foot|alacritty|wezterm|konsole)$" },
-    opacity = "0.96 0.88",
-})
-
--- Hyprland çalıştır penceresi
-hl.window_rule({
-    name  = "hyprland-run-floating",
-    match = { class = "hyprland-run" },
-    move  = "20 monitor_h-120",
-    float = true,
-})
-
--- Alan seçim katmanında animasyon kapatılır
-hl.layer_rule({
-    name  = "selection-layer-no-anim",
-    match = { namespace = "^selection$" },
-    no_anim = true,
-})
-
--- ═══════════════════════════════════════════
--- 2. UYGULAMA VE OYUN PENCERE KURALLARI
--- ═══════════════════════════════════════════
-
--- Sistem araçları ve medya oynatıcıları yüzer konumda açılır
-hl.window_rule({
-    name  = "system-tools-floating",
-    match = { class = "^(pavucontrol|blueman-manager|\\.blueman-manager-wrapped|nm-connection-editor|org\\.gnome\\.Calculator|imv|mpv)$" },
-    float = true,
-})
-
--- Dosya işlem ve değiştirme onay pencereleri
-hl.window_rule({
-    name  = "file-op-dialogs-floating",
-    match = { title = "^(Confirm to replace files|File Operation Progress)$" },
-    float = true,
-})
-
--- Steam diyalogları yüzer, ana Steam vitrini döşemeli açılır
-hl.window_rule({
-    name  = "steam-dialogs-floating",
-    match = { class = "^steam$" },
-    float = true,
-})
-
-hl.window_rule({
-    name  = "steam-main-tiled",
-    match = { class = "^steam$", title = "^Steam$" },
-    tile  = true,
-})
-
--- Geliştirici ortamı opasitesi
-hl.window_rule({
-    name    = "ide-opacity",
-    match   = { class = "^(code|Code|codium|vscodium|antigravity-ide)$" },
-    opacity = "0.95 0.90",
 })
 
 -- Tam ekranda boşta kalma kilidini önle
@@ -142,9 +51,45 @@ hl.window_rule({
     idle_inhibit = "fullscreen",
 })
 
+-- Dinamik opaklık etiketi: SUPER + SHIFT + O ile herhangi bir pencere tam opak yapılabilir
+hl.window_rule({
+    name    = "tag-opaque-override",
+    match   = { tag = "opaque" },
+    opacity = "1.0 override 1.0 override 1.0 override",
+})
+
 -- ═══════════════════════════════════════════
--- 3. ENYXMA SHELL KATMAN KURALLARI Blur & Animasyonlar
+-- 2. MODÜLER UYGULAMA KURALLARI lua/wm/apps/*
 -- ═══════════════════════════════════════════
+
+local app_rule_modules = {
+    "lua.wm.apps.system",
+    "lua.wm.apps.browsers",
+    "lua.wm.apps.media",
+    "lua.wm.apps.gaming",
+    "lua.wm.apps.dev",
+}
+
+for _, mod_name in ipairs(app_rule_modules) do
+    if package and package.loaded then
+        package.loaded[mod_name] = nil
+    end
+    local ok, err = pcall(require, mod_name)
+    if not ok and print then
+        print("enyxma kural modülü yüklenemedi " .. mod_name .. ": " .. tostring(err))
+    end
+end
+
+-- ═══════════════════════════════════════════
+-- 3. ENYXMA SHELL VE SİSTEM KATMAN KURALLARI
+-- ═══════════════════════════════════════════
+
+-- Alan seçim katmanında animasyon kapatılır
+hl.layer_rule({
+    name    = "selection-layer-no-anim",
+    match   = { namespace = "^selection$" },
+    no_anim = true,
+})
 
 -- Enyxma Shell & Record katmanları tüm animasyonlarını kendi QML motorunda
 -- yönetir; Hyprland kompozitör animasyonu kapatılarak çift animasyon ve
@@ -156,7 +101,7 @@ hl.layer_rule({
 })
 
 -- Yalnızca üst bar cam yüzeyinde kontrollü arka plan bulanıklığı;
--- tam ekran saydam açılır katmanlarda (ignore_alpha=0 hayalet blur) kapalı.
+-- tam ekran saydam açılır katmanlarda hayalet blur kapalı.
 hl.layer_rule({
     name         = "enyxma-bar-blur",
     match        = { namespace = "^enyxma-bar$" },

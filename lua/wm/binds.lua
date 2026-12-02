@@ -40,7 +40,10 @@ end
 
 local function qs_call(target, action)
     local qs_path = get_env("QS_CONFIG_PATH") or "$HOME/.local/share/enyxma-shell/runtime/shell.qml"
-    return "quickshell -p " .. qs_path .. " ipc call " .. target .. " " .. action
+    return "if command -v enyxma-shell-ipc >/dev/null 2>&1; then enyxma-shell-ipc "
+        .. target .. " " .. action
+        .. "; else env -u QS_CONFIG_PATH quickshell -p " .. qs_path
+        .. " ipc call " .. target .. " " .. action .. "; fi"
 end
 
 local terminal         = get_env("TERMINAL") or "kitty -o remember_window_size=no"
@@ -94,7 +97,7 @@ hl.bind(MOD .. " + W", hl.dsp.exec_cmd(web_browser))
 hl.bind(MOD .. " + L", hl.dsp.exec_cmd(screen_lock))
 hl.bind(MOD .. " + SHIFT + V", hl.dsp.exec_cmd(clipboard_menu))
 hl.bind(MOD .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
-hl.bind(MOD .. " + SHIFT + E", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(MOD .. " + SHIFT + E", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"))
 
 -- Ekran goruntusu kisayollari
 hl.bind("Print", hl.dsp.exec_cmd(screenshot_screen))
@@ -119,6 +122,7 @@ hl.bind(MOD .. " + Tab", hl.dsp.exec_cmd(qs_call("overview", "toggle")))
 hl.bind("ALT + Tab", hl.dsp.focus({ workspace = "previous" }))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(MOD .. " + C", hl.dsp.window.center())
+hl.bind(MOD .. " + SHIFT + O", hl.dsp.exec_cmd("hyprctl dispatch tagwindow opaque"))
 
 -- =====================================================
 -- ODAK YÖNLENDİRME VE PENCERE TAŞIMA
