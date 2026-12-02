@@ -73,16 +73,6 @@ for _, mod_name in ipairs(app_rule_modules) do
     end
 end
 
--- Dinamik opaklık etiketi: uygulama kurallarından SONRA gelir ki terminal/IDE
--- kurallarını ve kitty background_opacity alfa kanalını tamamen ezebilsin.
--- SUPER + SHIFT + O ile herhangi bir pencere anında tam opak yapılabilir.
-hl.window_rule({
-    name    = "tag-opaque-override",
-    match   = { tag = "opaque" },
-    opaque  = true,
-    opacity = "1.0 override 1.0 override 1.0 override",
-})
-
 -- ═══════════════════════════════════════════
 -- 3. ENYXMA SHELL VE SİSTEM KATMAN KURALLARI
 -- ═══════════════════════════════════════════

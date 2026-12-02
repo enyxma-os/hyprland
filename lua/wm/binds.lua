@@ -122,7 +122,6 @@ hl.bind(MOD .. " + Tab", hl.dsp.exec_cmd(qs_call("overview", "toggle")))
 hl.bind("ALT + Tab", hl.dsp.focus({ workspace = "previous" }))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(MOD .. " + C", hl.dsp.window.center())
-hl.bind(MOD .. " + SHIFT + O", hl.dsp.exec_cmd("hyprctl dispatch tagwindow opaque"))
 
 -- =====================================================
 -- ODAK YÖNLENDİRME VE PENCERE TAŞIMA
