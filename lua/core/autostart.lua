@@ -26,8 +26,9 @@ hl.on("hyprland.start", function()
     -- 6. Polkit yetki istemcisi
     hl.exec_cmd("( command -v hyprpolkitagent >/dev/null 2>&1 && hyprpolkitagent ) || ( command -v polkit-gnome-authentication-agent-1 >/dev/null 2>&1 && polkit-gnome-authentication-agent-1 ) || ( command -v lxpolkit >/dev/null 2>&1 && lxpolkit ) || true")
 
-    -- 7. Pano geçmişi cliphist
-    hl.exec_cmd("command -v cliphist >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1 && wl-paste --watch cliphist store")
+    -- 7. Pano geçmişi cliphist (resmi Hyprland Wiki: metin ve görsel ayrı izleyiciler)
+    hl.exec_cmd("command -v cliphist >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1 && wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("command -v cliphist >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1 && wl-paste --type image --watch cliphist store")
 
     -- 8. İmleç teması ve boyutu
     local cursor_theme = "Bibata-Modern-Ice"

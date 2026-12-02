@@ -108,38 +108,80 @@ end
 -- GİRİŞ BIRIMI AYARLARI
 -- =====================================================
 
--- Enyxma Ayarlar dosyasindan veya ortam degiskeninden klavye duzeni okunur
-local function read_kb_layout()
+-- Enyxma Ayarlar dosyasindan (~/.config/enyxma/settings.json) giris ayarlari okunur
+-- Boylece hyprctl reload / SUPER+SHIFT+R klavye, fare ve dokunmatik yuzey ayarlarini sifirlamaz
+local function load_input_settings()
+    local xdg = get_env("XDG_CONFIG_HOME")
     local home = get_env("HOME")
-    if home then
-        local content = read_file(home .. "/.config/enyxma/settings.json")
-        local val = content:match('"kbLayout"%s*:%s*"([^"]*)"')
+    local raw = ""
+    if xdg then
+        raw = read_file(xdg .. "/enyxma/settings.json")
+    end
+    if raw == "" and home then
+        raw = read_file(home .. "/.config/enyxma/settings.json")
+    end
+
+    local kb_layout = get_env("ENYXMA_KB_LAYOUT") or "us"
+    local repeat_rate = 35
+    local repeat_delay = 250
+    local sensitivity = 0.0
+    local natural_scroll = false
+
+    if raw ~= "" then
+        local val = raw:match('"kbLayout"%s*:%s*"([^"]*)"')
         if val and val ~= "" then
             local clean = val:gsub("[^%w_%-,]", "")
             if clean ~= "" then
-                return clean
+                kb_layout = clean
             end
         end
+        local rr = tonumber(raw:match('"kbRepeatRate"%s*:%s*(%d+)'))
+        if rr then repeat_rate = math.max(15, math.min(80, math.floor(rr))) end
+
+        local rd = tonumber(raw:match('"kbRepeatDelay"%s*:%s*(%d+)'))
+        if rd then repeat_delay = math.max(150, math.min(600, math.floor(rd))) end
+
+        local sens = tonumber(raw:match('"mouseSensitivity"%s*:%s*(-?%d+%.?%d*)'))
+        if sens then sensitivity = math.max(-1.0, math.min(1.0, sens)) end
+
+        if raw:match('"naturalScroll"%s*:%s*true') then
+            natural_scroll = true
+        elseif raw:match('"naturalScroll"%s*:%s*false') then
+            natural_scroll = false
+        end
     end
-    return get_env("ENYXMA_KB_LAYOUT") or "us"
+
+    return {
+        kb_layout = kb_layout,
+        repeat_rate = repeat_rate,
+        repeat_delay = repeat_delay,
+        sensitivity = sensitivity,
+        natural_scroll = natural_scroll,
+    }
 end
+
+local inp = load_input_settings()
 
 -- Klavye ve giris birimi ayarlari
 hl.config({
     input = {
-        kb_layout = read_kb_layout(),
+        kb_layout = inp.kb_layout,
         kb_variant = "",
         kb_model = "",
         kb_options = "",
         kb_rules = "",
 
+        repeat_rate = inp.repeat_rate,
+        repeat_delay = inp.repeat_delay,
         numlock_by_default = true,
         follow_mouse = 1,
-        sensitivity = 0,
+        sensitivity = inp.sensitivity,
         accel_profile = get_env("ENYXMA_ACCEL_PROFILE") or "",
 
         touchpad = {
-            natural_scroll = false,
+            natural_scroll = inp.natural_scroll,
+            tap_to_click = true,
+            disable_while_typing = true,
         },
     },
 })
