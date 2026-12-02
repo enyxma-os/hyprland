@@ -30,14 +30,81 @@ local function load_dynamic_colors()
     return nil
 end
 
+-- Enyxma Ayarlar panelinin kalıcı JSON dosyasını güvenli şekilde oku (~/.config/enyxma/settings.json)
+-- Böylece hyprctl reload / SUPER+SHIFT+R kullanıcının manuel görünüm ayarlarını asla sıfırlamaz.
+local function load_user_settings()
+    local xdg = os.getenv("XDG_CONFIG_HOME")
+    local home = os.getenv("HOME")
+    local candidates = {}
+    if xdg and xdg ~= "" then
+        candidates[#candidates + 1] = xdg .. "/enyxma/settings.json"
+    end
+    if home and home ~= "" then
+        candidates[#candidates + 1] = home .. "/.config/enyxma/settings.json"
+    end
+    local raw = nil
+    for _, path in ipairs(candidates) do
+        local f = io.open(path, "r")
+        if f then
+            raw = f:read("*a")
+            f:close()
+            break
+        end
+    end
+    if not raw or raw == "" then
+        return nil
+    end
+    local function get_bool(key)
+        local v = raw:match('"' .. key .. '"%s*:%s*(true|false)')
+        if not v then
+            if raw:match('"' .. key .. '"%s*:%s*true') then return true end
+            if raw:match('"' .. key .. '"%s*:%s*false') then return false end
+            return nil
+        end
+        return v == "true"
+    end
+    local function get_num(key)
+        local v = raw:match('"' .. key .. '"%s*:%s*(-?%d+%.?%d*)')
+        return v and tonumber(v) or nil
+    end
+    if get_bool("customHyprStyle") ~= true then
+        return { vrr = get_num("hyprVrr") }
+    end
+    return {
+        custom = true,
+        gaps_in = get_num("hyprGapsIn"),
+        gaps_out = get_num("hyprGapsOut"),
+        border_size = get_num("hyprBorderSize"),
+        rounding = get_num("hyprRounding"),
+        active_opacity = get_num("hyprActiveOpacity"),
+        inactive_opacity = get_num("hyprInactiveOpacity"),
+        blur = get_bool("hyprBlur"),
+        shadow = get_bool("hyprShadow"),
+        animations = get_bool("hyprAnimations"),
+        vrr = get_num("hyprVrr"),
+    }
+end
+
 local dyn = load_dynamic_colors()
+local usr = load_user_settings()
 local active_a = (dyn and dyn.accent) or "rgba(7aa2f7ee)"
 local active_b = (dyn and (dyn.accent_secondary or dyn.outline)) or "rgba(bb9af7ee)"
 local inactive_col = (dyn and dyn.outline) or "rgba(3b4261aa)"
-local gaps_in = (dyn and dyn.gaps_in ~= nil) and dyn.gaps_in or 5
-local gaps_out = (dyn and dyn.gaps_out ~= nil) and dyn.gaps_out or 10
-local border_size = (dyn and dyn.border_size ~= nil) and dyn.border_size or 2
-local rounding = (dyn and dyn.rounding ~= nil) and dyn.rounding or 10
+local gaps_in = (usr and usr.custom and usr.gaps_in ~= nil) and usr.gaps_in or ((dyn and dyn.gaps_in ~= nil) and dyn.gaps_in or 5)
+local gaps_out = (usr and usr.custom and usr.gaps_out ~= nil) and usr.gaps_out or ((dyn and dyn.gaps_out ~= nil) and dyn.gaps_out or 10)
+local border_size = (usr and usr.custom and usr.border_size ~= nil) and usr.border_size or ((dyn and dyn.border_size ~= nil) and dyn.border_size or 2)
+local rounding = (usr and usr.custom and usr.rounding ~= nil) and usr.rounding or ((dyn and dyn.rounding ~= nil) and dyn.rounding or 10)
+local active_opacity = (usr and usr.custom and usr.active_opacity ~= nil) and usr.active_opacity or 1.0
+local inactive_opacity = (usr and usr.custom and usr.inactive_opacity ~= nil) and usr.inactive_opacity or 0.95
+local shadow_enabled = true
+local blur_enabled = true
+local anims_enabled = true
+if usr and usr.custom then
+    if usr.shadow ~= nil then shadow_enabled = usr.shadow end
+    if usr.blur ~= nil then blur_enabled = usr.blur end
+    if usr.animations ~= nil then anims_enabled = usr.animations end
+end
+local vrr_mode = (usr and usr.vrr ~= nil) and usr.vrr or nil
 
 -- Genel görünüm ayarları
 hl.config({
@@ -65,18 +132,18 @@ hl.config({
         rounding       = rounding,
         rounding_power = 2,
 
-        active_opacity   = 1.0,
-        inactive_opacity = 0.95,
+        active_opacity   = active_opacity,
+        inactive_opacity = inactive_opacity,
 
         shadow = {
-            enabled      = true,
+            enabled      = shadow_enabled,
             range        = 8,
             render_power = 3,
             color        = 0xee1a1a1a,
         },
 
         blur = {
-            enabled  = true,
+            enabled  = blur_enabled,
             size     = 4,
             passes   = 2,
             vibrancy = 0.1696,
@@ -84,9 +151,13 @@ hl.config({
     },
 
     animations = {
-        enabled = true,
+        enabled = anims_enabled,
     },
 })
+
+if vrr_mode ~= nil then
+    hl.config({ misc = { vrr = vrr_mode } })
+end
 
 -- Yumuşak hareket eğrileri
 hl.curve("enyxmaSmooth",     { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1 } } })
