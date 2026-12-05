@@ -166,8 +166,8 @@ end
 hl.bind(MOD .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(MOD .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
--- Özel çalışma alanı
-hl.bind(MOD .. " + grave", hl.dsp.workspace.toggle_special("magic"))
+-- Özel çalışma alanı (M: aç/kapat, SHIFT+M: pencereyi gönder, geri almak için açıkken SUPER+SHIFT+1..4)
+hl.bind(MOD .. " + M", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(MOD .. " + SHIFT + M", hl.dsp.window.move({ workspace = "special:magic" }))
 hl.bind(MOD .. " + ALT + R", hl.dsp.exec_cmd("command -v enyxma-record >/dev/null 2>&1 && enyxma-record panel toggle || true"))
 hl.bind(MOD .. " + CTRL + R", hl.dsp.exec_cmd("command -v enyxma-record >/dev/null 2>&1 && enyxma-record toggle || true"))
