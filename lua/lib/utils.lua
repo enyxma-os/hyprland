@@ -43,11 +43,13 @@ function Utils.notify_send(title, message, timeout)
     Utils.async_cmd(string.format("notify-send -a 'Enyxma' '%s' '%s' -t %d", safe_title, safe_msg, timeout))
 end
 
--- Enyxma Shell Quickshell IPC çağrısı Örn: Utils.qs_ipc"enyxma-bar", "hide"
+-- Enyxma Shell Quickshell IPC çağrısı Örn: Utils.qs_ipc("bar", "show")
 function Utils.qs_ipc(target, action)
-    if action == "show" then action = "reveal" end
     local qs_path = os.getenv("QS_CONFIG_PATH") or "$HOME/.local/share/enyxma-shell/runtime/shell.qml"
-    Utils.async_cmd(string.format("quickshell -p %s ipc call %s %s", qs_path, target, action))
+    Utils.async_cmd(string.format(
+        "if command -v enyxma-shell-ipc >/dev/null 2>&1; then enyxma-shell-ipc %s %s; else env -u QS_CONFIG_PATH quickshell -p %s ipc call %s %s; fi",
+        target, action, qs_path, target, action
+    ))
 end
 
 return Utils

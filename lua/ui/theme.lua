@@ -220,13 +220,27 @@ hl.config({
 hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
 hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
 
--- Çeşitli ayarlar
+-- Çeşitli ayarlar, XWayland ve Hyprland 0.56+ ekosistem standartları
 hl.config({
     misc = {
-        force_default_wallpaper = 0,
-        disable_hyprland_logo   = true,
+        force_default_wallpaper  = 0,
+        disable_hyprland_logo    = true,
         disable_splash_rendering = true,
-        background_color        = "0x0b0f14",
+        background_color         = "0x0b0f14",
+        anr_missed_pings         = 3,
+        on_focus_under_fullscreen = 1,
+        allow_session_lock_restore = true,
+        focus_on_activate        = true,
+    },
+    xwayland = {
+        force_zero_scaling = true,
+    },
+    ecosystem = {
+        no_update_news = true,
+        no_donation_nag = true,
+    },
+    binds = {
+        hide_special_on_workspace_change = true,
     },
 })
 

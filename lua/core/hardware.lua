@@ -206,6 +206,7 @@ hl.config({
         no_hardware_cursors = no_hw_cursors,
         enable_hyprcursor = true,
         sync_gsettings_theme = true,
+        hide_on_key_press = true,
     },
 })
 
@@ -213,8 +214,9 @@ hl.config({
 -- ORTAM DEĞİŞKENLERİ
 -- =====================================================
 
+hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("QT_QPA_PLATFORM", "wayland")
-hl.env("GDK_BACKEND", "wayland")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
