@@ -8,6 +8,7 @@
 -- 1. DURUM YÖNETİMİ RAM İçi, Sıfır Gecikme
 -- ═══════════════════════════════════════════
 local ws_window_counts = {}
+local zen_bar_hidden = false
 
 -- Dikkat dağıtıcı iletişim ve medya uygulamaları
 local DISTRACTORS = {
@@ -62,6 +63,13 @@ function GamingMode.toggle()
                 shadow = { enabled = true },
             },
         })
+        if zen_bar_hidden then
+            zen_bar_hidden = false
+            hl.config({
+                decoration = { dim_inactive = false, dim_strength = 0.0 }
+            })
+            Utils.qs_ipc("bar", "show")
+        end
         Utils.notify(Utils.t("Normal Mod Aktif", "Normal Mode Restored"), Utils.t("Bulanıklık, gölgeler ve animasyonlar yeniden açıldı.", "Blur, shadows, and animations re-enabled."), 3000)
     end
 end
@@ -78,7 +86,7 @@ hl.on("window.open", function(w)
     if is_distractor(class) then
         local addr = w.address or ""
         if addr ~= "" then
-            Utils.async_cmd("hyprctl dispatch movetoworkspacesilent 9,address:" .. addr)
+            hl.dispatch(hl.dsp.window.move({ workspace = 9, silent = true, window = "address:" .. addr }))
             Utils.notify(Utils.t("Odak Korundu", "Focus Preserved"), (w.title or class) .. Utils.t(" sessizce Çalışma Alanı 9'a taşındı.", " moved silently to Workspace 9."), 3000)
         end
         return
@@ -99,7 +107,6 @@ end)
 -- ═══════════════════════════════════════════
 -- 4. WINDOW CLOSE — Pencere Sayacı ve Zen Bar Kurtarma
 -- ═══════════════════════════════════════════
-local zen_bar_hidden = false
 
 local function is_zen_window(w)
     if not w then return false end
