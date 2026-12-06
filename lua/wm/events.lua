@@ -38,11 +38,30 @@ end
 -- ═══════════════════════════════════════════
 GamingMode = {
     active = false,
+    saved = nil,
 }
+
+local function safe_get_cfg(key, fallback)
+    if type(hl.get_config) ~= "function" then
+        return fallback
+    end
+    local ok, val = pcall(hl.get_config, key)
+    if ok and val ~= nil then
+        return val
+    end
+    return fallback
+end
 
 function GamingMode.toggle()
     GamingMode.active = not GamingMode.active
     if GamingMode.active then
+        GamingMode.saved = {
+            allow_tearing = safe_get_cfg("general.allow_tearing", false),
+            vrr = safe_get_cfg("misc.vrr", 0),
+            animations = safe_get_cfg("animations.enabled", true),
+            blur = safe_get_cfg("decoration.blur.enabled", true),
+            shadow = safe_get_cfg("decoration.shadow.enabled", true),
+        }
         hl.config({
             general = { allow_tearing = true },
             misc = { vrr = 2 },
@@ -54,15 +73,17 @@ function GamingMode.toggle()
         })
         Utils.notify(Utils.t("Oyun Modu Aktif", "Gaming Mode Enabled"), Utils.t("Düşük gecikme — VRR, bulanıklık ve animasyonlar kapatıldı.", "Low latency — VRR, blur, shadows, and animations disabled."), 3000)
     else
+        local s = GamingMode.saved or {}
         hl.config({
-            general = { allow_tearing = false },
-            misc = { vrr = 0 },
-            animations = { enabled = true },
+            general = { allow_tearing = s.allow_tearing == true },
+            misc = { vrr = s.vrr ~= nil and s.vrr or 0 },
+            animations = { enabled = s.animations ~= false },
             decoration = {
-                blur = { enabled = true },
-                shadow = { enabled = true },
+                blur = { enabled = s.blur ~= false },
+                shadow = { enabled = s.shadow ~= false },
             },
         })
+        GamingMode.saved = nil
         if zen_bar_hidden then
             zen_bar_hidden = false
             hl.config({

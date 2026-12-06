@@ -86,9 +86,21 @@ in {
     }
     (mkIf cfg.terminal.enable {
       xdg.configFile."fastfetch/config.jsonc".source = lib.mkDefault (resolveSource ./configs/fastfetch.jsonc "configs/fastfetch.jsonc");
-      xdg.configFile."starship.toml".source = lib.mkDefault (resolveSource ./configs/starship.toml "configs/starship.toml");
-      xdg.configFile."foot/foot.ini".source = lib.mkDefault (resolveSource ./configs/foot.ini "configs/foot.ini");
       xdg.configFile."kitty/kitty.conf".source = lib.mkDefault (resolveSource ./configs/kitty.conf "configs/kitty.conf");
+
+      home.activation.seedTerminalThemeFiles = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        mkdir -p "$HOME/.config/foot"
+        if [ ! -e "$HOME/.config/foot/foot.ini" ] || [ -L "$HOME/.config/foot/foot.ini" ]; then
+          rm -f "$HOME/.config/foot/foot.ini"
+          cp -f ${./configs/foot.ini} "$HOME/.config/foot/foot.ini"
+          chmod 0644 "$HOME/.config/foot/foot.ini"
+        fi
+        if [ ! -e "$HOME/.config/starship.toml" ] || [ -L "$HOME/.config/starship.toml" ]; then
+          rm -f "$HOME/.config/starship.toml"
+          cp -f ${./configs/starship.toml} "$HOME/.config/starship.toml"
+          chmod 0644 "$HOME/.config/starship.toml"
+        fi
+      '';
     })
     {
 
