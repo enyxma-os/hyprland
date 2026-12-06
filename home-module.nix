@@ -68,12 +68,17 @@ in {
     {
       xdg.configFile."hypr/hyprland.lua".source = lib.mkDefault (resolveSource ./hyprland.lua "hyprland.lua");
       xdg.configFile."hypr/lua".source = lib.mkDefault (resolveSource ./lua "lua");
-      xdg.configFile."hypr/hyprlock.conf" = {
-        source = lib.mkDefault (resolveSource ./configs/hyprlock.conf "configs/hyprlock.conf");
-        force = lib.mkDefault true;
-      };
       xdg.configFile."hypr/hypridle.conf".source = lib.mkDefault (resolveSource ./configs/hypridle.conf "configs/hypridle.conf");
       xdg.configFile."hypr/scripts".source = lib.mkDefault (resolveSource ./scripts "scripts");
+
+      home.activation.seedHyprlock = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        mkdir -p "$HOME/.config/hypr"
+        if [ ! -e "$HOME/.config/hypr/hyprlock.conf" ] || [ -L "$HOME/.config/hypr/hyprlock.conf" ]; then
+          rm -f "$HOME/.config/hypr/hyprlock.conf"
+          cp -f ${./configs/hyprlock.conf} "$HOME/.config/hypr/hyprlock.conf"
+          chmod 0644 "$HOME/.config/hypr/hyprlock.conf"
+        fi
+      '';
 
       home.activation.createScreenshotsDir = lib.hm.dag.entryAfter ["writeBoundary"] ''
         mkdir -p "$HOME/Pictures/Screenshots"
