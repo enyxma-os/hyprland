@@ -1,8 +1,8 @@
-# Enyxma Hyprland
+# Enyxma Hyprland (`v0.2.1`)
 
 > **Language / Dil:** **English** | [Türkçe](./README.tr.md)
 
-A standalone, modular, and NixOS Flake-compatible window manager ecosystem written in pure Lua for Hyprland 0.56+.
+A standalone, modular, and NixOS Flake-compatible window manager ecosystem written in pure Lua for Hyprland 0.56+ using the `hl.dsp.*` dispatcher API.
 
 ---
 
@@ -25,6 +25,7 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 
 ```text
 .
+├── configs/               # Static configs (fastfetch, foot, hypridle, hyprlock, kitty, starship)
 ├── default.nix            # Standalone Nix package derivation
 ├── flake.nix              # Nix Flake entry point and module outputs
 ├── home-module.nix        # Home Manager user-level module
@@ -38,13 +39,19 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 │   ├── core
 │   │   ├── autostart.lua  # Background services, hypridle, and env vars
 │   │   └── hardware.lua   # Hardware, monitors, dynamic kb_layout, and cursor
+│   ├── lib
+│   │   └── utils.lua      # Async helpers, settings.json reader, and Utils.qs_ipc
 │   ├── ui
 │   │   └── theme.lua      # Colors, bezier curves, animations, and dwindle
 │   └── wm
+│       ├── apps/          # App-specific rules (browsers, dev, gaming, media, system)
 │       ├── binds.lua      # Keybinds, dynamic settings.json reader, and clipboard
+│       ├── events.lua     # GamingMode, Zen mode, and smart window events
 │       └── rules.lua      # Window rules and layer rules
 └── scripts
-    └── check-binds.py     # Automatic keybind conflict checker
+    ├── brightness.sh      # Brightness helper
+    ├── check-binds.py     # Automatic keybind conflict checker
+    └── codium-safe.sh     # Safe Codium wrapper
 ```
 
 ---
@@ -74,6 +81,7 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 | SUPER + D | Toggle Enyxma Control Center |
 | SUPER + B | Toggle Enyxma Top Bar |
 | SUPER + Space | Open Enyxma Omni Launcher |
+| SUPER + ALT + Space | Open launcher menu |
 
 ### Screenshots
 
@@ -93,10 +101,12 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 | SUPER + SHIFT + F | Maximize window |
 | SUPER + V | Toggle floating |
 | SUPER + P | Toggle pseudotiling |
+| SUPER + SHIFT + P | Pin active window |
 | SUPER + J | Toggle split direction |
 | SUPER + G | Gaming Mode — toggle blur and animations off |
 | SUPER + SHIFT + G | Toggle tab group |
-| SUPER + Tab | Focus next window |
+| ALT + Tab | Focus previous workspace |
+| ALT + SHIFT + Tab | Focus previous occupied workspace (`e-1`) |
 | SUPER + C | Center floating window |
 
 ### Directional Focus & Sizing
@@ -123,7 +133,12 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 | :--- | :--- |
 | SUPER + 1..9, 0 | Switch to workspace |
 | SUPER + SHIFT + 1..9, 0 | Move window to workspace |
-| SUPER + SHIFT + M | Send window to special workspace |
+| SUPER + M | Toggle special workspace (`magic`) |
+| SUPER + SHIFT + M | Send window to special workspace (`magic`) |
+| SUPER + ALT + R | Toggle Enyxma Record panel |
+| SUPER + CTRL + R | Start/stop screen recording |
+| SUPER + CTRL + P | Pause/resume screen recording |
+| SUPER + ALT + BackSpace | Save replay buffer |
 | SUPER + Mouse Wheel | Cycle workspaces |
 
 ### Mouse Actions

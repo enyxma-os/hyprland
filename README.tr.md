@@ -1,8 +1,8 @@
-# Enyxma Hyprland
+# Enyxma Hyprland (`v0.2.1`)
 
 > **Dil / Language:** [English](./README.md) | **Türkçe**
 
-Hyprland 0.56 ve üzeri sürümler için saf Lua ile yazılmış bağımsız, modüler ve NixOS Flake uyumlu pencere yöneticisi ekosistemi.
+Hyprland 0.56 ve üzeri sürümler için `hl.dsp.*` dağıtıcı API'sini kullanan, saf Lua ile yazılmış bağımsız, modüler ve NixOS Flake uyumlu pencere yöneticisi ekosistemi.
 
 ---
 
@@ -10,9 +10,9 @@ Hyprland 0.56 ve üzeri sürümler için saf Lua ile yazılmış bağımsız, mo
 
 - **Saf Lua Standardı:** Tüm yapılandırma Hyprland C++ Lua bağlayıcıları üzerinde çalışır. Harici eski yapılandırma dosyasına ihtiyaç duymaz.
 - **Enyxma Shell Canlı Entegrasyonu:**
-  - `~/.config/enyxma/settings.json` üzerinden varsayılan uçbirim ve dosya yöneticisini anlık okur.
+  - `~/.config/enyxma/settings.json` üzerinden varsayılan uçbirimi, dosya yöneticisini ve `kbLayout` değerini anlık okur — `ENYXMA_KB_LAYOUT` ve `"us"` geri dönüşleriyle birlikte.
   - Oturum açılışında `~/.config/enyxma/hypridle.conf` dosyasını otomatik algılayarak Enyxma Ayarlar ile senkronize ekran kilidi ve DPMS yönetimi sağlar.
-  - `hyprctl eval` üzerinden Enyxma Ayarlar 2.0 değişikliklerini yeniden başlatma olmadan uygular.
+  - `hyprctl eval` ve `Utils.qs_ipc` üzerinden Enyxma Ayarlar 2.0 değişikliklerini yeniden başlatma olmadan uygular.
 - **Nix Flake ve Modül Desteği:** Hem NixOS sistem modülü hem de Home Manager kullanıcı modülü sunar. Deklaratif kurulumu ve canlı geliştirme modunu destekler.
 - **İzole İsim Alanı:** `enyxma.desktop.hyprland` isim alanı kullanılarak diğer harici Flake modülleriyle olası çakışmalar kökten engellenmiştir.
 - **Otomatik Çakışma Denetimi:** Özel tarayıcı script ile kısayol tuş çakışmaları daha commit atılmadan yerel denetimle yakalanır.
@@ -26,25 +26,33 @@ Hyprland 0.56 ve üzeri sürümler için saf Lua ile yazılmış bağımsız, mo
 
 ```text
 .
+├── configs/               # Statik yapılandırmalar (fastfetch, foot, hypridle, hyprlock, kitty, starship)
 ├── default.nix            # Bağımsız Nix paket tanımı
 ├── flake.nix              # Nix Flake giriş noktası ve modül çıktıları
 ├── home-module.nix        # Home Manager kullanıcı seviyesi modülü
 ├── Justfile               # Yönetim ve doğrulama komutları
 ├── LICENSE                # GPL-3.0-or-later lisans metni
 ├── nixos-module.nix       # NixOS sistem seviyesi masaüstü modülü
-├── README.md              # Belgelendirme
+├── README.md              # Belgelendirme (İngilizce)
+├── README.tr.md           # Belgelendirme (Türkçe)
 ├── hyprland.lua           # Ana giriş noktası ve güvenli modül yükleyici
 ├── lua
 │   ├── core
 │   │   ├── autostart.lua  # Arka plan servisleri, hypridle ve ortam değişkenleri
-│   │   └── hardware.lua   # Donanım, ekran, Türkçe klavye ve imleç
+│   │   └── hardware.lua   # Donanım, ekran, dinamik klavye düzeni ve imleç
+│   ├── lib
+│   │   └── utils.lua      # Asenkron yardımcılar, settings.json okuyucu ve Utils.qs_ipc
 │   ├── ui
 │   │   └── theme.lua      # Renkler, yay eğrileri, animasyonlar ve dwindle
 │   └── wm
+│       ├── apps/          # Uygulama bazlı kurallar (tarayıcılar, geliştirici, oyun, medya, sistem)
 │       ├── binds.lua      # Kısayollar, dinamik settings.json okuyucu ve pano
+│       ├── events.lua     # GamingMode, Zen modu ve akıllı pencere olayları
 │       └── rules.lua      # Pencere kuralları ve katman ayarları
 └── scripts
-    └── check-binds.py     # Otomatik kısayol çakışma denetleyicisi
+    ├── brightness.sh      # Parlaklık yardımcısı
+    ├── check-binds.py     # Otomatik kısayol çakışma denetleyicisi
+    └── codium-safe.sh     # Güvenli Codium sarmalayıcısı
 ```
 
 ---
@@ -74,6 +82,7 @@ Hyprland 0.56 ve üzeri sürümler için saf Lua ile yazılmış bağımsız, mo
 | SUPER + D | Enyxma Kontrol Merkezini aç veya kapat |
 | SUPER + B | Enyxma Üst Durum Çubuğunu aç veya kapat |
 | SUPER + Boşluk | Enyxma Omni Launcher arama menüsünü aç |
+| SUPER + ALT + Boşluk | Başlatıcı menüsünü aç |
 
 ### Ekran Görüntüsü
 
@@ -83,7 +92,7 @@ Hyprland 0.56 ve üzeri sürümler için saf Lua ile yazılmış bağımsız, mo
 | SHIFT + Print | Seçilen alan görüntüsü ve düzenleme moduna gir |
 | SUPER + SHIFT + S | Enyxma Shot ekran alma ve Mockup stüdyosuna gir |
 | SUPER + ALT + S | Tam ekran görüntüsünü doğrudan dosyaya kaydet |
-| SUPER + Print | Seçilen alan görüntüsü al ve panoya kopyala |
+| SUPER + Print | Enyxma Shot ekran alma stüdyosunu aç |
 
 ### Pencere Yönetimi
 
@@ -93,10 +102,12 @@ Hyprland 0.56 ve üzeri sürümler için saf Lua ile yazılmış bağımsız, mo
 | SUPER + SHIFT + F | En büyük boyuta getir |
 | SUPER + V | Yüzen pencere durumunu değiştir |
 | SUPER + P | Sahte döşeme durumuna geç |
+| SUPER + SHIFT + P | Aktif pencereyi sabitle |
 | SUPER + J | Bölünme yönünü değiştir |
 | SUPER + G | Gaming Modu — Blur ve Animasyonları Anında Kapat |
 | SUPER + SHIFT + G | Sekme grubunu aç veya kapat |
-| SUPER + Tab | Sonraki pencereye odaklan |
+| ALT + Tab | Önceki çalışma alanına odaklan |
+| ALT + SHIFT + Tab | Önceki dolu çalışma alanına odaklan (`e-1`) |
 | SUPER + C | Pencereyi ekranda ortala |
 
 ### Yön Tuşları ile Odak ve Boyut
@@ -123,7 +134,12 @@ Hyprland 0.56 ve üzeri sürümler için saf Lua ile yazılmış bağımsız, mo
 | :--- | :--- |
 | SUPER + 1..9, 0 | Belirtilen çalışma alanına geç |
 | SUPER + SHIFT + 1..9, 0 | Pencereyi çalışma alanına taşı |
-| SUPER + SHIFT + M | Pencereyi özel çalışma alanına gönder |
+| SUPER + M | Özel çalışma alanını (`magic`) aç veya kapat |
+| SUPER + SHIFT + M | Pencereyi özel çalışma alanına (`magic`) gönder |
+| SUPER + ALT + R | Enyxma Record panelini aç veya kapat |
+| SUPER + CTRL + R | Ekran kaydını başlat veya durdur |
+| SUPER + CTRL + P | Ekran kaydını duraklat veya sürdür |
+| SUPER + ALT + BackSpace | Replay tamponunu kaydet |
 | SUPER + Fare Tekerleği | Çalışma alanları arasında sırayla gez |
 
 ### Fare İşlemleri
