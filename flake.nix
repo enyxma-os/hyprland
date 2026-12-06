@@ -27,5 +27,34 @@
           hyprland = pkgs.callPackage ./default.nix { };
         }
       );
+
+      devShells = forAllSystems (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in {
+          default = pkgs.mkShell {
+            name = "enyxma-hyprland-dev";
+            packages = [
+              pkgs.lua
+              pkgs.shellcheck
+            ];
+          };
+        }
+      );
+
+      checks = forAllSystems (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in {
+          lua-and-configs = pkgs.runCommand "enyxma-hyprland-checks" {
+            nativeBuildInputs = [ pkgs.lua pkgs.bash ];
+          } ''
+            find ${./.} -name '*.lua' -print0 | xargs -0 -n1 luac -p
+            grep -q 'foreground="##' ${./configs/hyprlock.conf}
+            grep -q 'globinclude enyxma-theme.conf' ${./configs/kitty.conf}
+            touch $out
+          '';
+        }
+      );
     };
 }
