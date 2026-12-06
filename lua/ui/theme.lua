@@ -55,13 +55,9 @@ local function load_user_settings()
         return nil
     end
     local function get_bool(key)
-        local v = raw:match('"' .. key .. '"%s*:%s*(true|false)')
-        if not v then
-            if raw:match('"' .. key .. '"%s*:%s*true') then return true end
-            if raw:match('"' .. key .. '"%s*:%s*false') then return false end
-            return nil
-        end
-        return v == "true"
+        if raw:match('"' .. key .. '"%s*:%s*true') then return true end
+        if raw:match('"' .. key .. '"%s*:%s*false') then return false end
+        return nil
     end
     local function get_num(key)
         local v = raw:match('"' .. key .. '"%s*:%s*(-?%d+%.?%d*)')
@@ -72,6 +68,7 @@ local function load_user_settings()
     end
     return {
         custom = true,
+        custom_rounding = get_bool("customHyprRounding"),
         gaps_in = get_num("hyprGapsIn"),
         gaps_out = get_num("hyprGapsOut"),
         border_size = get_num("hyprBorderSize"),
@@ -93,7 +90,9 @@ local inactive_col = (dyn and dyn.outline) or "rgba(3b4261aa)"
 local gaps_in = (usr and usr.custom and usr.gaps_in ~= nil) and usr.gaps_in or ((dyn and dyn.gaps_in ~= nil) and dyn.gaps_in or 5)
 local gaps_out = (usr and usr.custom and usr.gaps_out ~= nil) and usr.gaps_out or ((dyn and dyn.gaps_out ~= nil) and dyn.gaps_out or 10)
 local border_size = (usr and usr.custom and usr.border_size ~= nil) and usr.border_size or ((dyn and dyn.border_size ~= nil) and dyn.border_size or 2)
-local rounding = (usr and usr.custom and usr.rounding ~= nil) and usr.rounding or ((dyn and dyn.rounding ~= nil) and dyn.rounding or 10)
+local is_gotham = (dyn and dyn.preset == "gotham")
+local use_usr_rounding = usr and usr.custom and usr.rounding ~= nil and (not is_gotham or usr.custom_rounding == true)
+local rounding = use_usr_rounding and usr.rounding or ((dyn and dyn.rounding ~= nil) and dyn.rounding or 10)
 local active_opacity = (usr and usr.custom and usr.active_opacity ~= nil) and usr.active_opacity or 1.0
 local inactive_opacity = (usr and usr.custom and usr.inactive_opacity ~= nil) and usr.inactive_opacity or 0.95
 local shadow_enabled = true
