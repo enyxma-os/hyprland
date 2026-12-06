@@ -51,7 +51,7 @@ local file_manager     = get_env("FILEMANAGER") or find_first_binary({ "thunar",
 local tui_file_manager = "kitty -o remember_window_size=no -e yazi"
 local app_launcher     = get_env("MENU") or qs_call("launcher", "toggle")
 local web_browser      = get_env("BROWSER") or find_first_binary({ "librewolf", "firefox", "brave", "chromium", "google-chrome-stable" })
-local screen_lock      = find_first_binary({ "hyprlock", "swaylock" })
+local screen_lock      = find_first_binary({ "enyxma-lock", "hyprlock", "swaylock" })
 
 -- Ekran goruntusu alma komutlari
 local screenshot_screen    = "sh -c 'grim - | wl-copy && notify-send -a \"Enyxma\" \"Ekran Goruntusu\" \"Tam ekran panoya kopyalandi\" -t 2000'"
