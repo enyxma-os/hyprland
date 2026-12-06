@@ -176,7 +176,7 @@ hl.config({
         numlock_by_default = true,
         follow_mouse = 1,
         sensitivity = inp.sensitivity,
-        accel_profile = get_env("ENYXMA_ACCEL_PROFILE") or "",
+        accel_profile = get_env("ENYXMA_ACCEL_PROFILE") or "adaptive",
 
         touchpad = {
             natural_scroll = inp.natural_scroll,
