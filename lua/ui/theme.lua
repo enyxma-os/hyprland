@@ -79,6 +79,7 @@ local function load_user_settings()
         shadow = get_bool("hyprShadow"),
         animations = get_bool("hyprAnimations"),
         vrr = get_num("hyprVrr"),
+        auto_hdr = get_bool("hyprAutoHdr"),
     }
 end
 
@@ -153,9 +154,9 @@ hl.config({
         enabled = anims_enabled,
     },
 
-    -- Tam ekran video/oyun gecislerinde HDR/SDR modeset kaynakli 1-2sn kararmayi onler
+    -- Tam ekran video/oyun gecislerinde HDR/SDR modeset kaynakli 1-2sn kararmayi onler (SettingsState.hyprAutoHdr ile yonetilir)
     render = {
-        cm_auto_hdr = 0,
+        cm_auto_hdr = (usr and usr.auto_hdr == true) and 1 or 0,
     },
 })
 
