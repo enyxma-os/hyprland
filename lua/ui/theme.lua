@@ -152,6 +152,11 @@ hl.config({
     animations = {
         enabled = anims_enabled,
     },
+
+    -- Tam ekran video/oyun gecislerinde HDR/SDR modeset kaynakli 1-2sn kararmayi onler
+    render = {
+        cm_auto_hdr = 0,
+    },
 })
 
 if vrr_mode ~= nil then
