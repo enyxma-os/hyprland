@@ -45,10 +45,13 @@ end
 
 -- Enyxma Shell Quickshell IPC çağrısı Örn: Utils.qs_ipc("bar", "show")
 function Utils.qs_ipc(target, action)
-    local qs_path = os.getenv("QS_CONFIG_PATH") or "$HOME/.local/share/enyxma-shell/runtime/shell.qml"
+    local qs_env = os.getenv("QS_CONFIG_PATH") or ""
     Utils.async_cmd(string.format(
-        "if command -v enyxma-shell-ipc >/dev/null 2>&1; then enyxma-shell-ipc %s %s; else env -u QS_CONFIG_PATH quickshell -p %s ipc call %s %s; fi",
-        target, action, qs_path, target, action
+        "if command -v enyxma-shell-ipc >/dev/null 2>&1; then enyxma-shell-ipc %s %s; else " ..
+        "for p in '%s' \"$HOME/.local/share/enyxma-shell/runtime/shell.qml\" \"$HOME/.config/quickshell/enyxma/shell.qml\" \"$HOME/.config/quickshell/shell.qml\"; do " ..
+        "[ -n \"$p\" ] && [ -f \"$p\" ] && exec env -u QS_CONFIG_PATH quickshell -p \"$p\" ipc call %s %s; " ..
+        "done; fi",
+        target, action, qs_env, target, action
     ))
 end
 
