@@ -37,12 +37,12 @@ enyxma.desktop.hyprland = {
 Enyxma Hyprland only owns `~/.config/hypr/` and optionally reads `~/.config/enyxma/settings.json`.
 
 ```bash
-git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr
-cd ~/.config/hypr
-./scripts/doctor.sh
+git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
+  cd ~/.config/hypr && \
+  ./scripts/doctor.sh
 ```
 
-`scripts/doctor.sh` is read-only. If a required tool is missing, it prints the impact and the install command for your package manager.
+`scripts/doctor.sh` is read-only and lists missing tools alongside their impact.
 
 ## Architecture
 
@@ -57,7 +57,7 @@ cd ~/.config/hypr
 | :--- | :--- | :--- |
 | `Hyprland` 0.56+ | Required | Session cannot load `hyprland.lua` |
 | `hyprctl` | Required | Live reload and settings IPC fail |
-| `lua` | Required | `just check` cannot validate syntax |
+| `lua` | Optional | Only needed for `just check` syntax validation |
 | `kitty` or `foot` | Optional | `SUPER + Return` does nothing |
 | `hyprlock`, `hypridle` | Optional | Lock screen and idle timers disabled |
 | `wpctl`, `brightnessctl`, `playerctl` | Optional | Volume, backlight, and media keys ignored |

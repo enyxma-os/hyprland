@@ -37,12 +37,12 @@ enyxma.desktop.hyprland = {
 Enyxma Hyprland yalnızca `~/.config/hypr/` dizinini yönetir; mevcutsa `~/.config/enyxma/settings.json` dosyasını okur.
 
 ```bash
-git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr
-cd ~/.config/hypr
-./scripts/doctor.sh
+git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
+  cd ~/.config/hypr && \
+  ./scripts/doctor.sh
 ```
 
-`scripts/doctor.sh` salt-okunur çalışır. Eksik bir araç varsa neyin çalışmayacağını ve dağıtımınıza uygun kurulum komutunu gösterir.
+`scripts/doctor.sh` salt-okunur çalışır; eksik araçları ve neyin çalışmayacağını listeler.
 
 ## Mimari
 
@@ -57,7 +57,7 @@ cd ~/.config/hypr
 | :--- | :--- | :--- |
 | `Hyprland` 0.56+ | Zorunlu | Oturum `hyprland.lua` dosyasını yükleyemez |
 | `hyprctl` | Zorunlu | Yeniden yükleme ve canlı ayarlar çalışmaz |
-| `lua` | Zorunlu | `just check` sözdizimi testi çalışmaz |
+| `lua` | İsteğe bağlı | Yalnızca `just check` sözdizimi testi için gerekir |
 | `kitty` veya `foot` | İsteğe bağlı | `SUPER + Return` tepki vermez |
 | `hyprlock`, `hypridle` | İsteğe bağlı | Ekran kilidi ve boşta kalma zamanlayıcısı işlemez |
 | `wpctl`, `brightnessctl`, `playerctl` | İsteğe bağlı | Ses, parlaklık ve medya tuşları işlemez |
