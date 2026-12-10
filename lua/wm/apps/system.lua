@@ -2,12 +2,15 @@
 -- Enyxma Sistem, Portal ve Yardımcı Pencere Kuralları
 -- =====================================================
 
--- Kimlik doğrulama pencereleri her zaman yüzer konumda açılır
+-- Kimlik doğrulama ve GPG pinentry pencereleri odakta, sabit ve arka plan karartmalı açılır
 hl.window_rule({
-    name  = "auth-dialogs-floating",
-    match = { class = "^(pinentry|pinentry-gtk-2|pinentry-qt|pinentry-gnome3|hyprpolkitagent|org\\.kde\\.polkit-kde-authentication-agent-1|gcr-prompter)$" },
-    float  = true,
-    center = true,
+    name         = "auth-dialogs-floating",
+    match        = { class = "^(pinentry(-.*)?|hyprpolkitagent|polkit-gnome-authentication-agent-1|lxqt-policykit-agent|org\\.kde\\.polkit-kde-authentication-agent-1|gcr-prompter)$" },
+    float        = true,
+    center       = true,
+    pin          = true,
+    stay_focused = true,
+    dim_around   = true,
 })
 
 -- Dosya seçme ve sistem paylaşım pencereleri yüzer konumda açılır
