@@ -39,16 +39,18 @@ local function read_enyxma_setting(key)
 end
 
 local function qs_call(target, action)
-    local qs_path = get_env("QS_CONFIG_PATH") or "$HOME/.local/share/enyxma-shell/runtime/shell.qml"
+    local qs_env = get_env("QS_CONFIG_PATH") or ""
     return "if command -v enyxma-shell-ipc >/dev/null 2>&1; then enyxma-shell-ipc "
         .. target .. " " .. action
-        .. "; else env -u QS_CONFIG_PATH quickshell -p " .. qs_path
-        .. " ipc call " .. target .. " " .. action .. "; fi"
+        .. "; else for p in '" .. qs_env .. "' \"$HOME/.local/share/enyxma-shell/runtime/shell.qml\" \"$HOME/.config/quickshell/enyxma/shell.qml\" \"$HOME/.config/quickshell/shell.qml\"; do "
+        .. "[ -n \"$p\" ] && [ -f \"$p\" ] && exec env -u QS_CONFIG_PATH quickshell -p \"$p\" ipc call "
+        .. target .. " " .. action .. "; done; fi"
 end
 
-local terminal         = get_env("TERMINAL") or "kitty -o remember_window_size=no"
+local detected_term    = find_first_binary({ "kitty", "foot", "alacritty", "wezterm", "ghostty" })
+local terminal         = get_env("TERMINAL") or (detected_term == "kitty" and "kitty -o remember_window_size=no" or detected_term)
 local file_manager     = get_env("FILEMANAGER") or find_first_binary({ "thunar", "nautilus", "dolphin", "nemo", "pcmanfm" })
-local tui_file_manager = "kitty -o remember_window_size=no -e yazi"
+local tui_file_manager = (detected_term == "kitty" and "kitty -o remember_window_size=no -e yazi" or (detected_term .. " -e yazi"))
 local app_launcher     = get_env("MENU") or qs_call("launcher", "toggle")
 local web_browser      = get_env("BROWSER") or find_first_binary({ "librewolf", "firefox", "brave", "chromium", "google-chrome-stable" })
 local screen_lock      = find_first_binary({ "enyxma-lock", "hyprlock", "swaylock" })
@@ -67,9 +69,9 @@ local clipboard_menu       = qs_call("launcher", "clipboard")
 hl.bind(MOD .. " + Return", function()
     local pref = read_enyxma_setting("defaultTerminal")
     if pref == "foot" then
-        hl.exec_cmd("foot")
+        hl.exec_cmd("command -v foot >/dev/null 2>&1 && foot || " .. terminal)
     elseif pref == "kitty" then
-        hl.exec_cmd("kitty -o remember_window_size=no")
+        hl.exec_cmd("command -v kitty >/dev/null 2>&1 && kitty -o remember_window_size=no || " .. terminal)
     else
         hl.exec_cmd(terminal)
     end
