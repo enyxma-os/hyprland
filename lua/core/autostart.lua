@@ -15,7 +15,7 @@ hl.on("hyprland.start", function()
 
     -- 3. Enyxma Shell masaüstü kabuğu
     -- Systemd user servisi enyxma-shell etkinse mükerrer başlatılmaz, değilse yedek olarak çalıştırılır
-    hl.exec_cmd("systemctl --user is-enabled --quiet enyxma-shell 2>/dev/null || ( command -v enyxma-shell >/dev/null 2>&1 && enyxma-shell ) || ( command -v quickshell >/dev/null 2>&1 && quickshell ) || true")
+    hl.exec_cmd("systemctl --user is-enabled --quiet enyxma-shell 2>/dev/null || ( command -v enyxma-shell >/dev/null 2>&1 && enyxma-shell ) || ( command -v quickshell >/dev/null 2>&1 && [ -f \"$HOME/.config/quickshell/enyxma/shell.qml\" ] && quickshell -p \"$HOME/.config/quickshell/enyxma/shell.qml\" ) || ( command -v quickshell >/dev/null 2>&1 && quickshell ) || true")
 
     -- 4. Duvar kağıdı motoru awww veya swww daemon
     hl.exec_cmd("( command -v awww-daemon >/dev/null 2>&1 && awww-daemon ) || ( command -v swww-daemon >/dev/null 2>&1 && swww-daemon ) || true")
