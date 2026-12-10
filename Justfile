@@ -16,6 +16,10 @@ check:
     @python3 scripts/check-binds.py
     @echo "Tüm kalite ve güvenlik kontrolleri BAŞARILI."
 
+# Salt-okunur bağımlılık ve ortam teşhisi
+doctor:
+    @bash scripts/doctor.sh
+
 # Yerel Hyprland oturumunu yenile
 reload:
     hyprctl reload

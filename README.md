@@ -10,9 +10,9 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 
 - **Pure Lua Standard:** All configuration runs directly on Hyprland's C++ Lua bindings without legacy config files.
 - **Live Enyxma Shell Integration:**
-  - Dynamically reads default terminal, file manager, and `kbLayout` from `~/.config/enyxma/settings.json` with `ENYXMA_KB_LAYOUT` and `"us"` fallbacks.
+  - Dynamically reads default terminal, file manager, `kbLayout`, and fullscreen Auto HDR (`render.cm_auto_hdr`) from `~/.config/enyxma/settings.json` with `ENYXMA_KB_LAYOUT` and `"us"` fallbacks.
   - Automatically detects `~/.config/enyxma/hypridle.conf` at login for lock and DPMS management synchronized with Enyxma Settings.
-  - Applies Enyxma Settings 2.0 changes live via `hyprctl eval` without restarts.
+  - Applies Enyxma Settings 2.0 changes live via `hyprctl eval` and opens Enyxma Kit (`SUPER + K`) via `Utils.qs_ipc` without restarts.
 - **Nix Flake & `mkDefault` Modules:** Provides both NixOS (`nixosModules.default`) and Home Manager (`homeManagerModules.default`) modules with `mkDefault` options and live local `sourcePath` mode.
 - **Isolated Namespace:** Uses the `enyxma.desktop.hyprland` namespace to prevent collisions with external Flake modules.
 - **Automatic Conflict Checking:** A local keybind scanner catches duplicate bindings before commit.
@@ -51,7 +51,8 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 └── scripts
     ├── brightness.sh      # Brightness helper
     ├── check-binds.py     # Automatic keybind conflict checker
-    └── codium-safe.sh     # Safe Codium wrapper
+    ├── codium-safe.sh     # Safe Codium wrapper
+    └── doctor.sh          # Read-only dependency and session preflight check
 ```
 
 ---
@@ -71,6 +72,7 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 | SUPER + W | Open web browser |
 | SUPER + L | Lock screen |
 | SUPER + I | Toggle Enyxma Settings 2.0 |
+| SUPER + K | Toggle Enyxma Kit — shortcuts, commands, and developer tools |
 | SUPER + T | Cycle between Gotham and Dynamic themes |
 | SUPER + SHIFT + T | Open wallpaper gallery |
 | SUPER + S | Toggle local AI sidebar |
@@ -152,15 +154,37 @@ A standalone, modular, and NixOS Flake-compatible window manager ecosystem writt
 
 ## Installation & Integration
 
-### 1. Traditional Installation
+Enyxma Hyprland is a standalone **Lego piece**: it only owns `~/.config/hypr/` and reads `~/.config/enyxma/settings.json` when present, so it works both standalone and alongside Enyxma Shell / Record without config collisions.
 
-Clone directly into your home configuration on any Linux distribution:
+### 1. Standalone / Any Linux Distribution
+
+Clone directly into your Hyprland config directory and run the read-only dependency check:
 
 ```bash
+# 1. Clone into ~/.config/hypr
 git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr
+cd ~/.config/hypr
+
+# 2. Check required & optional binaries (read-only, zero side effects)
+./scripts/doctor.sh
 ```
 
-### 2. NixOS & Flake Integration
+> **Note:** `scripts/doctor.sh` never modifies your system. Install any `[FAIL]` items via your distro's package manager (`pacman`, `dnf`, `apt`, `nix`). Optional tools (`[WARN]`) degrade cleanly without crashing your session.
+
+### 2. Dependencies
+
+| Binary | Level | Purpose & Fallback Behavior |
+| :--- | :--- | :--- |
+| `Hyprland` (0.56+) | **Required** | Compositor with native Lua API (`hl.dsp.*`) |
+| `hyprctl` | **Required** | IPC control and live settings reload |
+| `lua` | **Required** | Lua syntax checks (`just check`) |
+| `kitty` or `foot` | Optional | Default terminal (`SUPER + Return`) |
+| `hyprlock`, `hypridle` | Optional | Lock screen (`SUPER + L`) and idle automation |
+| `wpctl`, `brightnessctl`, `playerctl` | Optional | Volume, backlight, and media keys |
+| `wl-copy`, `cliphist`, `notify-send` | Optional | Clipboard history and desktop notifications |
+| `enyxma-shell-ipc`, `enyxma-record` | Optional | Enyxma Shell (`SUPER + I` / `SUPER + K`) and screen recorder binds |
+
+### 3. NixOS & Flake Integration
 
 Add as an input to your `flake.nix`:
 
@@ -199,6 +223,7 @@ enyxma.desktop.hyprland = {
 ## Management Commands
 
 ```bash
+just doctor    # Read-only dependency and session preflight check
 just check     # Test Lua syntax, Nix checks, and keybind conflicts
 just reload    # Reload local Hyprland session
 just sync      # Run checks and push

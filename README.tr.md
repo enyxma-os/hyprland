@@ -10,9 +10,9 @@ Hyprland 0.56 ve üzeri sürümler için `hl.dsp.*` dağıtıcı API'sini kullan
 
 - **Saf Lua Standardı:** Tüm yapılandırma Hyprland C++ Lua bağlayıcıları üzerinde çalışır. Harici eski yapılandırma dosyasına ihtiyaç duymaz.
 - **Enyxma Shell Canlı Entegrasyonu:**
-  - `~/.config/enyxma/settings.json` üzerinden varsayılan uçbirimi, dosya yöneticisini ve `kbLayout` değerini anlık okur — `ENYXMA_KB_LAYOUT` ve `"us"` geri dönüşleriyle birlikte.
+  - `~/.config/enyxma/settings.json` üzerinden varsayılan uçbirimi, dosya yöneticisini, `kbLayout` değerini ve tam ekran Otomatik HDR (`render.cm_auto_hdr`) ayarını anlık okur — `ENYXMA_KB_LAYOUT` ve `"us"` geri dönüşleriyle birlikte.
   - Oturum açılışında `~/.config/enyxma/hypridle.conf` dosyasını otomatik algılayarak Enyxma Ayarlar ile senkronize ekran kilidi ve DPMS yönetimi sağlar.
-  - `hyprctl eval` ve `Utils.qs_ipc` üzerinden Enyxma Ayarlar 2.0 değişikliklerini yeniden başlatma olmadan uygular.
+  - `hyprctl eval` ve `Utils.qs_ipc` üzerinden Enyxma Ayarlar 2.0 ve Enyxma Kit (`SUPER + K`) değişikliklerini yeniden başlatma olmadan uygular.
 - **Nix Flake ve Modül Desteği:** Hem NixOS sistem modülü hem de Home Manager kullanıcı modülü sunar. Deklaratif kurulumu ve canlı geliştirme modunu destekler.
 - **İzole İsim Alanı:** `enyxma.desktop.hyprland` isim alanı kullanılarak diğer harici Flake modülleriyle olası çakışmalar kökten engellenmiştir.
 - **Otomatik Çakışma Denetimi:** Özel tarayıcı script ile kısayol tuş çakışmaları daha commit atılmadan yerel denetimle yakalanır.
@@ -52,7 +52,8 @@ Hyprland 0.56 ve üzeri sürümler için `hl.dsp.*` dağıtıcı API'sini kullan
 └── scripts
     ├── brightness.sh      # Parlaklık yardımcısı
     ├── check-binds.py     # Otomatik kısayol çakışma denetleyicisi
-    └── codium-safe.sh     # Güvenli Codium sarmalayıcısı
+    ├── codium-safe.sh     # Güvenli Codium sarmalayıcısı
+    └── doctor.sh          # Salt-okunur bağımlılık ve oturum teşhis betiği
 ```
 
 ---
@@ -72,6 +73,7 @@ Hyprland 0.56 ve üzeri sürümler için `hl.dsp.*` dağıtıcı API'sini kullan
 | SUPER + W | Web tarayıcısını aç |
 | SUPER + L | Ekranı kilitle |
 | SUPER + I | Enyxma Ayarlar 2.0 penceresini aç veya kapat |
+| SUPER + K | Enyxma Kit — kısayollar, komutlar ve geliştirici araçlarını aç veya kapat |
 | SUPER + T | Gotham ve Dinamik tema arasında geçiş yap |
 | SUPER + SHIFT + T | Duvar kağıdı galerisini aç |
 | SUPER + S | Yerel AI yan panelini aç veya kapat |
@@ -153,19 +155,39 @@ Hyprland 0.56 ve üzeri sürümler için `hl.dsp.*` dağıtıcı API'sini kullan
 
 ## Kurulum ve Entegrasyon
 
-### 1. Geleneksel Kurulum
+Enyxma Hyprland bağımsız bir **Lego parçasıdır**: yalnızca `~/.config/hypr/` dizinini yönetir ve mevcutsa `~/.config/enyxma/settings.json` dosyasını okur; böylece hem tek başına hem de Enyxma Shell / Record ile çakışmadan çalışır.
 
-Herhangi bir Linux dağıtımında doğrudan ev dizinine klonlamak için:
+### 1. Bağımsız Kurulum / Herhangi bir Linux Dağıtımı
+
+Herhangi bir Linux dağıtımında doğrudan `~/.config/hypr` dizinine klonlayıp salt-okunur bağımlılık kontrolünü çalıştırın:
 
 ```bash
+# 1. Depoyu klonlayın
 git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr
+cd ~/.config/hypr
+
+# 2. Zorunlu ve isteğe bağlı bağımlılıkları denetleyin (salt-okunur)
+./scripts/doctor.sh
 ```
 
-Gerekli tüm modüller dinamik yollar üzerinden çözümlendiği için ek yol ayarı gerekmez.
+> **Not:** `scripts/doctor.sh` sisteminizde hiçbir değişiklik yapmaz. `[FAIL]` olarak görünen araçları kendi dağıtımınızın paket yöneticisiyle (`pacman`, `dnf`, `apt`, `nix`) kurun. İsteğe bağlı araçlar (`[WARN]`) eksik olsa bile oturum çökmeden çalışır.
+
+### 2. Bağımlılıklar
+
+| Araç | Düzey | Görev ve Eksiklik Durumu |
+| :--- | :--- | :--- |
+| `Hyprland` (0.56+) | **Zorunlu** | Yerleşik Lua API (`hl.dsp.*`) destekli pencere yöneticisi |
+| `hyprctl` | **Zorunlu** | IPC kontrolü ve canlı yapılandırma yenileme |
+| `lua` | **Zorunlu** | Lua sözdizimi doğrulaması (`just check`) |
+| `kitty` veya `foot` | İsteğe Bağlı | Varsayılan uçbirim (`SUPER + Return`) |
+| `hyprlock`, `hypridle` | İsteğe Bağlı | Ekran kilidi (`SUPER + L`) ve boşta kalma otomasyonu |
+| `wpctl`, `brightnessctl`, `playerctl` | İsteğe Bağlı | Ses, parlaklık ve medya tuşları |
+| `wl-copy`, `cliphist`, `notify-send` | İsteğe Bağlı | Pano geçmişi ve masaüstü bildirimleri |
+| `enyxma-shell-ipc`, `enyxma-record` | İsteğe Bağlı | Enyxma Shell (`SUPER + I` / `SUPER + K`) ve ekran kaydedici kısayolları |
 
 ---
 
-### 2. NixOS ve Flake Entegrasyonu
+### 3. NixOS ve Flake Entegrasyonu
 
 Ana sisteminizin `flake.nix` dosyasına girdi olarak ekleyin:
 
@@ -210,6 +232,7 @@ enyxma.desktop.hyprland = {
 Depo içinde `just` aracıyla şu görevler çalıştırılabilir:
 
 ```bash
+just doctor    # Salt-okunur bağımlılık ve oturum teşhisini çalıştırır
 just check     # Lua, Nix ve kısayol çakışmalarını test eder
 just reload    # Yerel Hyprland oturumunu tazeler
 just sync      # Testleri çalıştırır ve depoya gönderir
