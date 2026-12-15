@@ -40,6 +40,15 @@ hl.window_rule({
     center = true,
 })
 
+-- Enyxma Ayarlar gerçek yüzer pencere olarak ekran oranına göre ortalanmış açılır
+hl.window_rule({
+    name   = "enyxma-settings-floating",
+    match  = { title = "^(Enyxma Ayarlar|Enyxma Settings)$" },
+    float  = true,
+    size   = { "monitor_w*0.58", "monitor_h*0.66" },
+    center = true,
+})
+
 -- Hyprland çalıştır penceresi
 hl.window_rule({
     name  = "hyprland-run-floating",
