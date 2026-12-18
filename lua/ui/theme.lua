@@ -64,7 +64,7 @@ local function load_user_settings()
         return v and tonumber(v) or nil
     end
     if get_bool("customHyprStyle") ~= true then
-        return { vrr = get_num("hyprVrr") }
+        return { vrr = get_num("hyprVrr"), auto_hdr = get_bool("hyprAutoHdr") }
     end
     return {
         custom = true,

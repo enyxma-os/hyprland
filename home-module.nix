@@ -7,9 +7,14 @@
   inherit (lib) mkIf mkEnableOption mkOption types;
   cfg = config.enyxma.desktop.hyprland;
 
-  resolveSource = storePath: relPath:
+  effectiveSourcePath =
     if cfg.sourcePath != null && cfg.sourcePath != ""
-    then config.lib.file.mkOutOfStoreSymlink "${cfg.sourcePath}/${relPath}"
+    then cfg.sourcePath
+    else config.enyxma.hyprland.sourcePath;
+
+  resolveSource = storePath: relPath:
+    if effectiveSourcePath != null && effectiveSourcePath != ""
+    then config.lib.file.mkOutOfStoreSymlink "${effectiveSourcePath}/${relPath}"
     else storePath;
 
   enyxmaAliases = {

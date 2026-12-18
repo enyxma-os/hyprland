@@ -47,13 +47,28 @@ local function qs_call(target, action)
         .. target .. " " .. action .. "; done; fi"
 end
 
-local detected_term    = find_first_binary({ "kitty", "foot", "alacritty", "wezterm", "ghostty" })
-local terminal         = get_env("TERMINAL") or (detected_term == "kitty" and "kitty -o remember_window_size=no" or detected_term)
-local file_manager     = get_env("FILEMANAGER") or find_first_binary({ "thunar", "nautilus", "dolphin", "nemo", "pcmanfm" })
-local tui_file_manager = (detected_term == "kitty" and "kitty -o remember_window_size=no -e yazi" or (detected_term .. " -e yazi"))
+local terminal         = get_env("TERMINAL") or "( command -v kitty >/dev/null 2>&1 && kitty -o remember_window_size=no ) || " .. find_first_binary({ "foot", "alacritty", "wezterm", "ghostty" })
+local file_manager     = get_env("FILEMANAGER") or find_first_binary({ "dolphin", "nautilus", "thunar", "nemo", "pcmanfm" })
 local app_launcher     = get_env("MENU") or qs_call("launcher", "toggle")
 local web_browser      = get_env("BROWSER") or find_first_binary({ "librewolf", "firefox", "brave", "chromium", "google-chrome-stable" })
 local screen_lock      = find_first_binary({ "enyxma-lock", "hyprlock", "swaylock" })
+
+local function build_term_cmd(pref, run_app)
+    local known = {
+        kitty     = run_app and ("kitty -o remember_window_size=no -e " .. run_app) or "kitty -o remember_window_size=no",
+        foot      = run_app and ("foot -e " .. run_app) or "foot",
+        alacritty = run_app and ("alacritty -e " .. run_app) or "alacritty",
+        wezterm   = run_app and ("wezterm start -- " .. run_app) or "wezterm",
+        ghostty   = run_app and ("ghostty -e " .. run_app) or "ghostty",
+    }
+    local fallback = run_app
+        and ("( command -v kitty >/dev/null 2>&1 && kitty -o remember_window_size=no -e " .. run_app .. " ) || ( command -v foot >/dev/null 2>&1 && foot -e " .. run_app .. " ) || ( command -v alacritty >/dev/null 2>&1 && alacritty -e " .. run_app .. " ) || ( command -v wezterm >/dev/null 2>&1 && wezterm start -- " .. run_app .. " ) || ( command -v ghostty >/dev/null 2>&1 && ghostty -e " .. run_app .. " ) || true")
+        or terminal
+    if pref and known[pref] then
+        return "if command -v " .. pref .. " >/dev/null 2>&1; then " .. known[pref] .. "; else " .. fallback .. "; fi"
+    end
+    return fallback
+end
 
 -- Ekran goruntusu alma komutlari
 local screenshot_screen    = "sh -c 'grim - | wl-copy && notify-send -a \"Enyxma\" \"Ekran Goruntusu\" \"Tam ekran panoya kopyalandi\" -t 2000'"
@@ -67,33 +82,23 @@ local clipboard_menu       = qs_call("launcher", "clipboard")
 -- =====================================================
 
 hl.bind(MOD .. " + Return", function()
-    local pref = read_enyxma_setting("defaultTerminal")
-    if pref == "foot" then
-        hl.exec_cmd("command -v foot >/dev/null 2>&1 && foot || " .. terminal)
-    elseif pref == "kitty" then
-        hl.exec_cmd("command -v kitty >/dev/null 2>&1 && kitty -o remember_window_size=no || " .. terminal)
-    else
-        hl.exec_cmd(terminal)
-    end
+    hl.exec_cmd(build_term_cmd(read_enyxma_setting("defaultTerminal"), nil))
 end)
 hl.bind(MOD .. " + Q", hl.dsp.window.close())
 hl.bind(MOD .. " + SHIFT + Q", hl.dsp.window.kill())
 hl.bind(MOD .. " + E", function()
     local pref = read_enyxma_setting("defaultFileManager")
     if pref == "yazi" then
-        local term = read_enyxma_setting("defaultTerminal")
-        if term == "foot" then
-            hl.exec_cmd("foot -e yazi")
-        else
-            hl.exec_cmd("kitty -o remember_window_size=no -e yazi")
-        end
-    elseif pref == "nautilus" or pref == "thunar" then
-        hl.exec_cmd("command -v " .. pref .. " >/dev/null 2>&1 && " .. pref .. " || " .. file_manager)
+        hl.exec_cmd(build_term_cmd(read_enyxma_setting("defaultTerminal"), "yazi"))
+    elseif pref == "dolphin" or pref == "nautilus" or pref == "thunar" or pref == "nemo" or pref == "pcmanfm" then
+        hl.exec_cmd("if command -v " .. pref .. " >/dev/null 2>&1; then " .. pref .. "; else " .. file_manager .. "; fi")
     else
         hl.exec_cmd(file_manager)
     end
 end)
-hl.bind(MOD .. " + Y", hl.dsp.exec_cmd(tui_file_manager))
+hl.bind(MOD .. " + Y", function()
+    hl.exec_cmd(build_term_cmd(read_enyxma_setting("defaultTerminal"), "yazi"))
+end)
 hl.bind(MOD .. " + R", hl.dsp.exec_cmd(app_launcher))
 hl.bind(MOD .. " + W", hl.dsp.exec_cmd(web_browser))
 hl.bind(MOD .. " + L", hl.dsp.exec_cmd(screen_lock))

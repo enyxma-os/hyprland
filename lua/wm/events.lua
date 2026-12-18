@@ -71,7 +71,7 @@ function GamingMode.toggle()
                 shadow = { enabled = false },
             },
         })
-        Utils.notify(Utils.t("Oyun Modu Aktif", "Gaming Mode Enabled"), Utils.t("Düşük gecikme — VRR, bulanıklık ve animasyonlar kapatıldı.", "Low latency — VRR, blur, shadows, and animations disabled."), 3000)
+        Utils.notify(Utils.t("Oyun Modu Aktif", "Gaming Mode Enabled"), Utils.t("Düşük gecikme — VRR etkin; bulanıklık, gölge ve animasyonlar kapatıldı.", "Low latency — VRR enabled; blur, shadows, and animations disabled."), 3000)
     else
         local s = GamingMode.saved or {}
         hl.config({
