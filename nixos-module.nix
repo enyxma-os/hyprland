@@ -57,7 +57,6 @@ in {
       cliphist
       brightnessctl
       playerctl
-      pamixer
       wireplumber
       libnotify
       kitty

@@ -145,13 +145,12 @@ in {
       with pkgs; [
         quickshell
         awww
-          grim
+        grim
         slurp
         wl-clipboard
         cliphist
         brightnessctl
         playerctl
-        pamixer
         hyprlock
         hypridle
         ddcutil
