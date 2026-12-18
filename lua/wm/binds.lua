@@ -39,7 +39,7 @@ local function read_enyxma_setting(key)
 end
 
 local function qs_call(target, action)
-    local qs_env = get_env("QS_CONFIG_PATH") or ""
+    local qs_env = (get_env("QS_CONFIG_PATH") or ""):gsub("'", "'\\''")
     return "if command -v enyxma-shell-ipc >/dev/null 2>&1; then enyxma-shell-ipc "
         .. target .. " " .. action
         .. "; else for p in '" .. qs_env .. "' \"$HOME/.local/share/enyxma-shell/runtime/shell.qml\" \"$HOME/.config/quickshell/enyxma/shell.qml\" \"$HOME/.config/quickshell/shell.qml\"; do "

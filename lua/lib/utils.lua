@@ -45,7 +45,7 @@ end
 
 -- Enyxma Shell Quickshell IPC çağrısı Örn: Utils.qs_ipc("bar", "show")
 function Utils.qs_ipc(target, action)
-    local qs_env = os.getenv("QS_CONFIG_PATH") or ""
+    local qs_env = (os.getenv("QS_CONFIG_PATH") or ""):gsub("'", "'\\''")
     Utils.async_cmd(string.format(
         "if command -v enyxma-shell-ipc >/dev/null 2>&1; then enyxma-shell-ipc %s %s; else " ..
         "for p in '%s' \"$HOME/.local/share/enyxma-shell/runtime/shell.qml\" \"$HOME/.config/quickshell/enyxma/shell.qml\" \"$HOME/.config/quickshell/shell.qml\"; do " ..
