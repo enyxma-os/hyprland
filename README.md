@@ -95,6 +95,7 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | `SUPER + Arrow` / `SHIFT` / `CTRL` | Focus / move / swap windows |
 | `SUPER + Comma` / `Period` | Focus previous / next monitor |
 | `Print` / `SUPER + SHIFT + S` | Screenshot / Enyxma Shot studio |
+| `SUPER + SHIFT + O` | Enyxma Lens (offline OCR, QR & color picker) |
 | `SUPER + ALT + R` / `SUPER + CTRL + R` | Record panel / start-stop recording |
 | `SUPER + CTRL + P` / `SUPER + ALT + BackSpace` | Pause recording / save replay buffer |
 
