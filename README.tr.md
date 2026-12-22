@@ -74,6 +74,7 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | `SUPER + Q` / `SUPER + SHIFT + Q` | Pencereyi kapat / zorla sonlandır |
 | `SUPER + E` / `SUPER + Y` | Dosya yöneticisi / Yazi |
 | `SUPER + Boşluk` | Enyxma Omni Launcher |
+| `SUPER + Tab` | Çalışma alanı ve pencere kuşbakışı |
 | `SUPER + I` | Enyxma Ayarlar |
 | `SUPER + K` | Enyxma Kit |
 | `SUPER + T` / `SUPER + SHIFT + T` | Tema değiştir / duvar kağıdı galerisi |

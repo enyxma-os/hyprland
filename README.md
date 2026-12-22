@@ -74,6 +74,7 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | `SUPER + Q` / `SUPER + SHIFT + Q` | Close / force-kill window |
 | `SUPER + E` / `SUPER + Y` | File manager / Yazi |
 | `SUPER + Space` | Enyxma Omni Launcher |
+| `SUPER + Tab` | Workspace & window overview |
 | `SUPER + I` | Enyxma Settings |
 | `SUPER + K` | Enyxma Kit |
 | `SUPER + T` / `SUPER + SHIFT + T` | Switch theme / wallpaper picker |

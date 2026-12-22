@@ -209,6 +209,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 -- ENYXMA SHELL IPC KISAYOLLARI
 -- =====================================================
 hl.bind(MOD .. " + space", hl.dsp.exec_cmd(qs_call("launcher", "toggle")))
+hl.bind(MOD .. " + Tab", hl.dsp.exec_cmd(qs_call("overview", "toggle")))
 hl.bind(MOD .. " + ALT + space", hl.dsp.exec_cmd(qs_call("launcher", "menu")))
 hl.bind(MOD .. " + D", hl.dsp.exec_cmd(qs_call("dashboard", "toggle")))
 hl.bind(MOD .. " + B", hl.dsp.exec_cmd(qs_call("bar", "toggle")))
