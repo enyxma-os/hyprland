@@ -76,6 +76,7 @@ local screenshot_region    = "sh -c 'grim -g \"$(slurp)\" - | wl-copy && notify-
 local screenshot_save_full = "sh -c 'mkdir -p \"$HOME/Pictures/Screenshots\" && FILE=\"$HOME/Pictures/Screenshots/enyxma_$(date +%Y%m%d_%H%M%S).png\" && grim \"$FILE\" && notify-send -a \"Enyxma\" \"Ekran Goruntusu\" \"$FILE\" -t 2000'"
 local screenshot_studio    = "if command -v enyxma-shot >/dev/null 2>&1; then enyxma-shot; else " .. screenshot_region .. "; fi"
 local lens_studio          = "if command -v enyxma-shot >/dev/null 2>&1; then enyxma-shot --lens; else " .. screenshot_region .. "; fi"
+local lens_translate       = "if command -v enyxma-shot >/dev/null 2>&1; then enyxma-shot --translate; else " .. screenshot_region .. "; fi"
 local clipboard_menu       = qs_call("launcher", "clipboard")
 
 -- =====================================================
@@ -113,6 +114,7 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd(screenshot_studio))
 hl.bind(MOD .. " + Print", hl.dsp.exec_cmd(screenshot_studio))
 hl.bind(MOD .. " + SHIFT + S", hl.dsp.exec_cmd(screenshot_studio))
 hl.bind(MOD .. " + SHIFT + O", hl.dsp.exec_cmd(lens_studio))
+hl.bind(MOD .. " + ALT + T", hl.dsp.exec_cmd(lens_translate))
 hl.bind(MOD .. " + ALT + S", hl.dsp.exec_cmd(screenshot_save_full))
 
 -- =====================================================

@@ -95,7 +95,8 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | `SUPER + Yön` / `SHIFT` / `CTRL` | Odakla / taşı / yer değiştir |
 | `SUPER + Virgül` / `Nokta` | Önceki / sonraki monitör |
 | `Print` / `SUPER + SHIFT + S` | Ekran görüntüsü / Enyxma Shot stüdyosu |
-| `SUPER + SHIFT + O` | Enyxma Lens — çevrimdışı OCR, QR ve renk yakalayıcı |
+| `SUPER + SHIFT + O` | Enyxma Lens — OCR, çeviri, QR ve renk yakalayıcı |
+| `SUPER + ALT + T` | Anlık Ekran Çevirisi — Enyxma Lens |
 | `SUPER + ALT + R` / `SUPER + CTRL + R` | Kayıt paneli / kaydı başlat-durdur |
 | `SUPER + CTRL + P` / `SUPER + ALT + BackSpace` | Kaydı duraklat / anlık tekrarı kaydet |
 
