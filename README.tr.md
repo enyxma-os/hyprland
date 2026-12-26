@@ -78,7 +78,7 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | `SUPER + I` | Enyxma Ayarlar |
 | `SUPER + K` | Enyxma Kit |
 | `SUPER + T` / `SUPER + SHIFT + T` | Tema değiştir / duvar kağıdı galerisi |
-| `SUPER + S` / `SUPER + N` / `SUPER + D` / `SUPER + B` | AI paneli / Bildirimler / Kontrol Merkezi / Üst Çubuk |
+| `SUPER + N` / `SUPER + D` / `SUPER + B` | Bildirimler / Kontrol Merkezi / Üst Çubuk |
 | `SUPER + L` / `SUPER + SHIFT + E` | Ekranı kilitle / oturum menüsü |
 | `SUPER + SHIFT + V` | Pano geçmişi |
 | `SUPER + SHIFT + R` | Hyprland yapılandırmasını yenile |

@@ -78,7 +78,7 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | `SUPER + I` | Enyxma Settings |
 | `SUPER + K` | Enyxma Kit |
 | `SUPER + T` / `SUPER + SHIFT + T` | Switch theme / wallpaper picker |
-| `SUPER + S` / `SUPER + N` / `SUPER + D` / `SUPER + B` | AI sidebar / Notifications / Control Center / Top Bar |
+| `SUPER + N` / `SUPER + D` / `SUPER + B` | Notifications / Control Center / Top Bar |
 | `SUPER + L` / `SUPER + SHIFT + E` | Lock screen / session menu |
 | `SUPER + SHIFT + V` | Clipboard history |
 | `SUPER + SHIFT + R` | Reload Hyprland |
