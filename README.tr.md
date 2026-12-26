@@ -89,7 +89,8 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | :--- | :--- |
 | `SUPER + F` / `SUPER + SHIFT + F` | Tam ekran / en büyük boyut |
 | `SUPER + V` / `SUPER + P` / `SUPER + SHIFT + P` | Yüzen pencere / sahte döşeme / sabitle |
-| `SUPER + G` / `SUPER + SHIFT + G` | Oyun Modu / sekme grubu |
+| `SUPER + G` / `SUPER + ALT + G` | Oyun Modu sahnesi / Sahne Modu değiştir (Çalışma · Oyun · Odak · Sinema) |
+| `SUPER + SHIFT + G` | Sekme grubu |
 | `SUPER + 1..9, 0` / `SUPER + SHIFT + 1..9, 0` | Çalışma alanına geç / pencere taşı |
 | `SUPER + M` / `SUPER + SHIFT + M` | `magic` çalışma alanını aç / pencere gönder |
 | `SUPER + Yön` / `SHIFT` / `CTRL` | Odakla / taşı / yer değiştir |

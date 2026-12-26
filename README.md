@@ -89,7 +89,8 @@ git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
 | :--- | :--- |
 | `SUPER + F` / `SUPER + SHIFT + F` | Fullscreen / maximize |
 | `SUPER + V` / `SUPER + P` / `SUPER + SHIFT + P` | Float / pseudotile / pin |
-| `SUPER + G` / `SUPER + SHIFT + G` | Gaming Mode / tab group |
+| `SUPER + G` / `SUPER + ALT + G` | Gaming Mode scene toggle / cycle Scene Mode (Work · Gaming · Focus · Cinema) |
+| `SUPER + SHIFT + G` | Tab group |
 | `SUPER + 1..9, 0` / `SUPER + SHIFT + 1..9, 0` | Switch / move workspace |
 | `SUPER + M` / `SUPER + SHIFT + M` | Toggle / send to `magic` workspace |
 | `SUPER + Arrow` / `SHIFT` / `CTRL` | Focus / move / swap windows |

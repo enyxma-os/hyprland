@@ -127,7 +127,15 @@ hl.bind(MOD .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(MOD .. " + P", hl.dsp.window.pseudo())
 hl.bind(MOD .. " + SHIFT + P", hl.dsp.window.pin({ action = "toggle" }))
 hl.bind(MOD .. " + J", hl.dsp.layout("togglesplit"))
-hl.bind(MOD .. " + G", function() if GamingMode and GamingMode.toggle then GamingMode.toggle() end end)
+hl.bind(MOD .. " + G", function()
+    local ok = os.execute("command -v enyxma-shell-ipc >/dev/null 2>&1")
+    if ok == true or ok == 0 then
+        hl.exec_cmd(qs_call("scene", "toggle gaming"))
+    elseif GamingMode and GamingMode.toggle then
+        GamingMode.toggle()
+    end
+end)
+hl.bind(MOD .. " + ALT + G", hl.dsp.exec_cmd(qs_call("scene", "cycle")))
 hl.bind(MOD .. " + SHIFT + G", hl.dsp.group.toggle())
 hl.bind("ALT + Tab", hl.dsp.focus({ workspace = "previous" }))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.focus({ workspace = "e-1" }))
