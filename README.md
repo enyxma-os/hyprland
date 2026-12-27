@@ -27,6 +27,8 @@ Home Manager module:
 imports = [ inputs.enyxma-hyprland.homeManagerModules.default ];
 enyxma.desktop.hyprland = {
   enable = true;
+  # Optional: set false if you manage shell/terminal configs elsewhere (e.g. enyxma.terminal)
+  # terminal.enable = false;
   # Optional local checkout for live edits:
   # sourcePath = "/path/to/enyxma/hyprland";
 };
@@ -34,7 +36,7 @@ enyxma.desktop.hyprland = {
 
 ### Other Linux Distributions
 
-Enyxma Hyprland only owns `~/.config/hypr/` and optionally reads `~/.config/enyxma/settings.json`.
+When cloned directly, Enyxma Hyprland owns `~/.config/hypr/` and optionally reads `~/.config/enyxma/settings.json`. The Nix Home Manager module also provides optional shell/terminal defaults (disable with `terminal.enable = false`).
 
 ```bash
 git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \

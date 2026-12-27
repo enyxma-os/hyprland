@@ -27,6 +27,8 @@ Home Manager modülü:
 imports = [ inputs.enyxma-hyprland.homeManagerModules.default ];
 enyxma.desktop.hyprland = {
   enable = true;
+  # İsteğe bağlı: uçbirim/kabuk ayarlarını başka yerde yönetiyorsanız kapatın (ör. enyxma.terminal)
+  # terminal.enable = false;
   # Canlı geliştirme için yerel dizin:
   # sourcePath = "/yol/enyxma/hyprland";
 };
@@ -34,7 +36,7 @@ enyxma.desktop.hyprland = {
 
 ### Diğer Linux Dağıtımları
 
-Enyxma Hyprland yalnızca `~/.config/hypr/` dizinini yönetir; mevcutsa `~/.config/enyxma/settings.json` dosyasını okur.
+Doğrudan klonlandığında Enyxma Hyprland yalnızca `~/.config/hypr/` dizinini yönetir ve varsa `~/.config/enyxma/settings.json` dosyasını okur. Nix Home Manager modülü ise isteğe bağlı kabuk ve uçbirim varsayılanları da kurar (`terminal.enable = false` ile kapatılabilir).
 
 ```bash
 git clone https://codeberg.org/enyxma/hyprland ~/.config/hypr && \
