@@ -97,6 +97,7 @@ load_module("lua.core.hardware")
 load_module("lua.ui.theme")
 load_module("lua.wm.rules")
 load_module("lua.wm.events")
+load_module("lua.wm.layouts")
 load_module("lua.wm.binds")
 load_module("lua.core.autostart")
 

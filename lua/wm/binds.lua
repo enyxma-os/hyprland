@@ -126,7 +126,28 @@ hl.bind(MOD .. " + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle", mod
 hl.bind(MOD .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(MOD .. " + P", hl.dsp.window.pseudo())
 hl.bind(MOD .. " + SHIFT + P", hl.dsp.window.pin({ action = "toggle" }))
-hl.bind(MOD .. " + J", hl.dsp.layout("togglesplit"))
+hl.bind(MOD .. " + J", (EnyxmaLayouts and EnyxmaLayouts.for_layout) and EnyxmaLayouts.for_layout({
+    dwindle   = hl.dsp.layout("togglesplit"),
+    scrolling = hl.dsp.layout("promote"),
+    monocle   = hl.dsp.layout("cyclenext"),
+    master    = hl.dsp.layout("swapwithmaster"),
+    default   = hl.dsp.layout("togglesplit"),
+}) or hl.dsp.layout("togglesplit"))
+if EnyxmaLayouts then
+    -- Çalışma alanı bazlı düzen değiştir (dwindle -> scrolling -> monocle -> master)
+    hl.bind(MOD .. " + ALT + L", EnyxmaLayouts.cycle)
+    hl.bind(MOD .. " + ALT + J", EnyxmaLayouts.reset)
+    hl.bind(MOD .. " + ALT + left", EnyxmaLayouts.for_layout({
+        scrolling = hl.dsp.layout("move -col"),
+        monocle   = hl.dsp.layout("cycleprev"),
+        master    = hl.dsp.layout("cycleprev"),
+    }))
+    hl.bind(MOD .. " + ALT + right", EnyxmaLayouts.for_layout({
+        scrolling = hl.dsp.layout("move +col"),
+        monocle   = hl.dsp.layout("cyclenext"),
+        master    = hl.dsp.layout("cyclenext"),
+    }))
+end
 hl.bind(MOD .. " + G", function()
     local ok = os.execute("command -v enyxma-shell-ipc >/dev/null 2>&1")
     if ok == true or ok == 0 then
